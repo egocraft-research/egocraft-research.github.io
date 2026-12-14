@@ -1,0 +1,100 @@
+/* ===== Hero: scrolling wall of egocentric SFT data under a frosted mask ===== */
+.hero.hero-ego {position:relative; overflow:hidden; isolation:isolate; display:flex; align-items:center;
+  min-height:calc(100vh - 68px); min-height:calc(100svh - 68px); padding:72px 0 64px; background:#eef1f8;
+  --mx:50%; --my:40%; --px:0; --py:0}
+.hero-ego .video {display:none}
+
+.ego-wall {position:absolute; inset:-12% -10%; z-index:-3; pointer-events:none}
+.ego-wall-inner {display:flex; flex-direction:column; justify-content:center; gap:10px; height:100%;
+  transform:translate3d(calc(var(--px) * -22px), calc(var(--py) * -16px), 0) rotate(-5deg) scale(1.08);
+  transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.ego-row {flex:1 1 0; min-height:0; overflow:hidden}
+.ego-track {display:flex; gap:10px; width:max-content; height:100%;
+  animation:egoScroll var(--dur,120s) linear infinite}
+.ego-row[data-dir="r"] .ego-track {animation-direction:reverse}
+.ego-track video, .ego-track img {display:block; height:100%; width:auto; aspect-ratio:32/3; object-fit:cover;
+  border-radius:10px; background:#d9deea; filter:saturate(.9)}
+@keyframes egoScroll {from {transform:translate3d(0,0,0)} to {transform:translate3d(calc(-50% - 5px),0,0)}}
+
+.ego-mask {position:absolute; inset:0; z-index:-2; pointer-events:none;
+  background:
+    radial-gradient(circle 300px at var(--mx) var(--my), rgba(246,248,255,.30) 0%, rgba(246,248,255,.62) 55%, transparent 100%),
+    radial-gradient(ellipse 62% 58% at 50% 50%, rgba(250,251,255,.80) 0%, rgba(250,251,255,.70) 60%, rgba(250,251,255,.58) 100%);
+  transition:background .25s}
+.ego-mask::before {content:""; position:absolute; inset:0;
+  background:linear-gradient(115deg, rgba(69,114,231,.10) 0%, transparent 42%, transparent 60%, rgba(134,89,171,.10) 100%)}
+.ego-mask::after {content:""; position:absolute; left:0; right:0; bottom:0; height:120px;
+  background:linear-gradient(180deg, transparent, #fdfcff)}
+.ego-glow {position:absolute; z-index:-1; pointer-events:none; width:520px; height:520px; border-radius:50%;
+  left:var(--mx); top:var(--my); transform:translate(-50%,-50%);
+  background:radial-gradient(circle, rgba(69,114,231,.16) 0%, rgba(134,89,171,.08) 40%, transparent 70%);
+  opacity:0; transition:opacity .4s}
+.hero-ego:hover .ego-glow {opacity:1}
+
+.hero-ego .hero-content {position:relative; width:100%}
+.hero-ego .hero-content::before {content:""; position:absolute; inset:-40px 6%; z-index:-1; border-radius:40px;
+  background:radial-gradient(ellipse at center, rgba(253,252,255,.72) 0%, rgba(253,252,255,.42) 55%, transparent 78%);
+  filter:blur(6px)}
+
+/* Nav logo: gradient wordmark, matching the hero title */
+.nav .logo {display:inline-flex; align-items:center; font-size:21px; font-weight:800; letter-spacing:-.035em; line-height:1}
+.nav .logo::before {display:none}
+.nav .logo span {background:linear-gradient(94deg,#3f6fe6 0%,#8659ab 100%); -webkit-background-clip:text; background-clip:text; color:transparent; display:inline-block; line-height:1.25; padding:0 .02em .1em 0}
+@media (max-width:760px) { .nav .logo {font-size:18px} }
+
+/* Title: per-letter hover wave */
+.hero-ego h1 {font-size:clamp(22px,3.1vw,40px); letter-spacing:-.025em; line-height:1.14; cursor:default; max-width:980px}
+.hero-ego h1 .w {display:inline-block; white-space:nowrap}
+.hero-ego h1 .ch {display:inline-block; transition:transform .35s cubic-bezier(.3,1.6,.5,1), color .3s;
+  animation:egoRise .8s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(var(--i) * 18ms + 120ms)}
+.hero-ego h1 .ch:hover {transform:translateY(-9px) scale(1.08); color:#2f4fd0}
+.hero-ego h1 .ch:has(+ .ch:hover), .hero-ego h1 .ch:hover + .ch {transform:translateY(-5px); color:#4572E7}
+.hero-ego h1 .brand-mark {background:none; -webkit-background-clip:border-box; background-clip:border-box; color:inherit}
+.hero-ego h1 .brand-mark {display:block; width:max-content; margin:0 auto .16em; font-size:2.25em; font-weight:700; letter-spacing:-.045em; line-height:1}
+.hero-ego h1 .brand-colon {display:none}
+.hero-ego h1 .brand-mark .ch {color:var(--c);
+  text-shadow:0 1px 0 rgba(255,255,255,.9), 0 2px 0 #e1e5fb, 0 3px 0 #d5daf6, 0 4px 0 #c9cff0, 0 5px 0 #bec4ea, 0 12px 26px rgba(69,114,231,.3);
+  animation:egoRise .8s cubic-bezier(.2,.8,.2,1) backwards, brandShine 6s ease-in-out infinite;
+  animation-delay:calc(var(--i) * 18ms + 120ms), calc(var(--k) * 90ms + 1.6s)}
+@keyframes brandShine {0%, 72%, 100% {filter:none} 78% {filter:brightness(1.5) saturate(1.25)}}
+.hero-ego h1 .brand-mark .ch:hover {color:#2f4fd0; text-shadow:0 6px 18px rgba(69,114,231,.35)}
+@keyframes egoRise {from {opacity:0; transform:translateY(18px)}}
+
+/* Authors: lift, colour, underline sweep, affiliation bubble */
+.hero-ego .project-credits {margin-top:2.2rem; animation:egoFade .9s .55s backwards}
+.hero-ego .credits-names {color:#1c2138}
+.hero-ego .credit-person {position:relative; cursor:default; transition:transform .25s, color .25s}
+.hero-ego .credit-person::after {content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; border-radius:2px;
+  background:linear-gradient(90deg,#4572E7,#8659ab); transform:scaleX(0); transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.hero-ego .credit-person:hover {transform:translateY(-2px); color:#2f4fd0}
+.hero-ego .credit-person:hover::after {transform:scaleX(1)}
+.hero-ego .credit-person[data-affil]::before {content:attr(data-affil); position:absolute; left:50%; bottom:calc(100% + 8px);
+  transform:translate(-50%,4px); padding:4px 10px; border-radius:8px; background:#403d82; color:#fff; font-size:12px;
+  font-weight:500; line-height:1.4; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s;
+  box-shadow:0 6px 18px rgba(64,61,130,.25)}
+.hero-ego .credit-person[data-affil]:hover::before {opacity:1; transform:translate(-50%,0)}
+.hero-ego .credits-affiliations span {transition:color .2s}
+.hero-ego .credits-affiliations span:hover {color:#2f4fd0}
+.hero-ego .institutions {animation:egoFade .9s .75s backwards}
+.hero-ego .institutions img {transition:transform .3s cubic-bezier(.3,1.5,.5,1), filter .3s, opacity .3s}
+.hero-ego .institutions:hover img {opacity:.55; filter:grayscale(.6)}
+.hero-ego .institutions img:hover {opacity:1; filter:none; transform:translateY(-4px) scale(1.08)}
+.hero-ego .resource-marks {animation:egoFade .9s .9s backwards}
+.hero-ego .resource-marks :is(span, a) {transition:border-color .2s, color .2s, transform .2s, box-shadow .2s}
+.hero-ego .resource-marks :is(span, a):hover {transform:translateY(-2px); box-shadow:0 6px 16px rgba(69,114,231,.16)}
+@keyframes egoFade {from {opacity:0; transform:translateY(12px)}}
+
+.hero-ego.is-off .ego-track {animation-play-state:paused}
+
+@media (max-width:760px) {
+  .hero.hero-ego {min-height:auto; padding:56px 0 52px}
+  .ego-wall-inner {gap:8px}
+  .ego-track {gap:8px}
+}
+@media (hover:none) {
+  .ego-glow {display:none}
+}
+@media (prefers-reduced-motion:reduce) {
+  .ego-track, .hero-ego h1 .ch, .hero-ego .project-credits, .hero-ego .institutions, .hero-ego .resource-marks {animation:none}
+  .ego-wall-inner {transition:none}
+}

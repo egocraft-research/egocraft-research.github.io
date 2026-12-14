@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en" data-canvas-width="1440" data-canvas-height="900">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zero-shot task gallery · EgoCraft</title>
+<meta name="description" content="EgoCraft research on supervision routing, unified action representation, stage-wise human–robot training, pretraining ablations, zero-shot evaluation, and adaptation.">
+<style>
+    @font-face {
+      font-family: "Source Han Sans SC VF";
+      src: url("https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/infinite-canvas/fonts/v1/source-han-sans-sc-vf/source-han-sans-sc-vf.otf") format("opentype");
+      font-weight: 300;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Source Han Sans SC VF";
+      src: url("https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/infinite-canvas/fonts/v1/source-han-sans-sc-vf/source-han-sans-sc-vf.otf") format("opentype");
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Source Han Sans SC VF";
+      src: url("https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/infinite-canvas/fonts/v1/source-han-sans-sc-vf/source-han-sans-sc-vf.otf") format("opentype");
+      font-weight: 500;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Source Han Sans SC VF";
+      src: url("https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/infinite-canvas/fonts/v1/source-han-sans-sc-vf/source-han-sans-sc-vf.otf") format("opentype");
+      font-weight: 600;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Source Han Sans SC VF";
+      src: url("https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/infinite-canvas/fonts/v1/source-han-sans-sc-vf/source-han-sans-sc-vf.otf") format("opentype");
+      font-weight: 700;
+      font-style: normal;
+    }
+    :root {
+      --bg: #fdfcff;
+      --text: #12152a;          /* Spark-0 正文 rgb(18,21,42) */
+      --muted: #6a7088;         /* Spark-0 次要 rgb(106,112,136) */
+      --line: #e6e8f1;          /* Spark-0 边框 rgb(230,232,241) */
+      --primary: #4572E7;       /* 参考图主蓝 rgb(69,114,231) */
+      --secondary: #C4B3ED;     /* 参考图浅紫 rgb(196,179,237) */
+      --tint: #e9e1fa;          /* Spark-0 浅紫底 rgb(242,238,255) */
+      --soft: #f5f6fc;          /* Spark-0 浅灰底 rgb(247,248,252) */
+      --dark: #10121c;          /* Spark-0 深色首屏 rgb(16,18,28) */
+      --font: "Source Han Sans SC VF", -apple-system, BlinkMacSystemFont,
+              "PingFang SC", "Microsoft YaHei", sans-serif;
+      --page: 1376px;           /* 实测 .page max-width */
+      --main: 1280px;           /* 实测 main 宽 */
+      --article: 768px;         /* 实测文章列宽 */
+      --toc: 240px;             /* 实测右侧目录宽 */
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { font-family:"Source Han Sans SC VF",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text);
+           font-size:18px; font-weight:300; line-height:32px; -webkit-font-smoothing:antialiased; }
+    a { color:inherit; text-decoration:none; }
+    ul,ol { list-style:none; }
+    .page { max-width:var(--page); margin:0 auto; padding:0 48px; }
+
+    /* ===== 顶部导航：深色首屏上白字，滚过后变白底深字 ===== */
+    header { position:sticky; top:0; z-index:1500;
+             background:#141827; color:#fff; transition:background .25s, color .25s; }
+    header.scrolled { background:rgba(255,255,255,.92); backdrop-filter:blur(8px); color:var(--text); }
+    .nav { display:flex; align-items:center; justify-content:space-between; height:68px; }
+    .nav .logo { font-size:20px; font-weight:700; color:inherit; }
+    .nav ul { display:flex; gap:32px; align-items:center; }
+    .nav ul a { font-size:16px; font-weight:300; color:inherit; }
+    .nav ul a:hover { opacity:.6; }
+    .nav .lang { font-weight:500; }
+
+    /* ===== 首屏：整幅深蓝紫底（Spark-0 式）+ 居中大视频 + 白字标题 ===== */
+    .hero { padding:140px 0 72px; text-align:center; color:#fff;
+            background:radial-gradient(1100px 520px at 85% -10%, rgba(69,114,231,.52), transparent 60%),
+                       radial-gradient(900px 480px at 8% 110%, rgba(196,179,237,.32), transparent 60%),
+                       linear-gradient(180deg,#202b4d 0%,#141827 100%); }
+    .hero .video { max-width:1152px; margin:0 auto; aspect-ratio:auto 8/5; border-radius:16px;
+                   overflow:hidden; background:linear-gradient(135deg,#365aa9 0%,#282342 100%);
+                   border:1px solid rgba(255,255,255,.12);
+                   display:flex; align-items:center; justify-content:center; }
+    .hero .video .placeholder { color:#8b90b6; }
+    .hero h1 { margin-top:56px; font-size:42px; font-weight:700; line-height:1.15; color:#fff; }
+    .hero .subtitle { margin-top:16px; font-size:20px; font-weight:400; color:#9aa0b6; }
+    .hero .meta { margin-top:28px; font-size:14px; color:#9aa0b6; }
+    .hero .meta .team { font-size:20px; font-weight:500; color:#fff; }
+    .hero .contributors { margin-top:14px; font-size:13px; color:#9aa0b6; }
+    .hero .affil { margin-top:10px; font-size:14px; color:#9aa0b6; }
+    .hero .actions { margin-top:22px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+    .hero .btn { display:inline-block; padding:9px 22px; font-size:15px; font-weight:500;
+                 border-radius:999px; border:1px solid rgba(255,255,255,.24); }
+    .hero .btn.primary { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .hero .btn.ghost { background:rgba(255,255,255,.08); color:#fff; }
+    .hero .btn.primary:hover { opacity:.88; }
+    .hero .btn.ghost:hover { background:rgba(255,255,255,.16); }
+    .placeholder { color:#999; font-size:14px; text-align:center; padding:12px; line-height:22px; }
+
+    /* ===== 正文区：文章 768 + 右侧 sticky 目录 240 ===== */
+    .content { max-width:var(--main); margin:64px auto 0; display:grid;
+               grid-template-columns:minmax(0,var(--article)) var(--toc); gap:40px;
+               justify-content:center; align-items:start; }
+    article { min-width:0; }
+    article section { margin-bottom:64px; scroll-margin-top:86px; }
+    article h2 { font-size:26px; font-weight:700; line-height:1.4; margin-bottom:20px; scroll-margin-top:90px;
+                 position:relative; padding-top:16px; }
+    article h2::before { content:""; position:absolute; top:0; left:0; width:28px; height:3px;
+                         border-radius:2px; background:var(--primary); }
+    article h3 { font-size:20px; font-weight:700; line-height:1.4; margin:36px 0 14px; scroll-margin-top:90px; }
+    article h4 { font-size:18px; font-weight:500; line-height:1.4; margin:28px 0 10px; }
+    article p { font-size:18px; font-weight:400; line-height:27px; margin-bottom:20px; }
+    article a { color:var(--primary); }
+    article a:hover { text-decoration:underline; }
+    article .fig { margin:28px 0 8px; border-radius:12px; overflow:hidden; background:var(--soft);
+                   border:1px solid var(--line);
+                   aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; }
+    article .fig.dark { background:linear-gradient(135deg,#232741 0%,var(--dark) 100%); }
+    article .fig.dark .placeholder { color:#8b9096; }
+    article .caption { font-size:12px; line-height:18px; color:var(--muted); margin-bottom:24px; }
+    article .caption .cap-n { color:var(--primary); font-weight:600; }
+    article blockquote { margin:28px 0; padding:16px 20px; border-left:3px solid var(--primary);
+                         background:var(--tint); border-radius:0 10px 10px 0;
+                         font-size:18px; font-weight:400; line-height:27px; color:var(--text); }
+    article table { width:100%; border-collapse:collapse; font-size:15px; margin:28px 0 8px; }
+    article th, article td { border:1px solid var(--line); padding:10px 14px; text-align:left; font-weight:400; }
+    article th { font-weight:600; background:var(--tint); }
+    article .bib { background:#f7f7f7; border-radius:12px; padding:24px;
+                   font-family:monospace;
+                   font-size:14px; line-height:1.6; white-space:pre-wrap; overflow-x:auto; color:#333; }
+    article .refs li { font-size:14px; line-height:22px; color:var(--muted); margin-bottom:12px;
+                       padding-left:28px; position:relative; }
+    article .refs li .n { position:absolute; left:0; }
+
+    /* ===== 能力网格卡片：深色照片质感 + 图内白字（对齐原页） ===== */
+    .capcard { border:1px solid var(--line); border-radius:12px; overflow:hidden; margin:28px 0 8px; }
+    .capcard .head { padding:20px 20px 14px; background:var(--tint); }
+    .capcard .head h5 { font-size:18px; font-weight:600; line-height:26px; }
+    .capcard .head p { font-size:13px; color:var(--muted); margin:4px 0 0; line-height:20px; }
+    .capcard .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:0 12px 12px; }
+    .capcard .tile { position:relative; aspect-ratio:16/8.5; border-radius:8px; overflow:hidden;
+                     background:linear-gradient(135deg,#4572E7 0%,#2F4F9E 100%);
+                     display:flex; align-items:center; justify-content:center; }
+    .capcard .tile:nth-child(3n+2) { background:linear-gradient(135deg,#C4B3ED 0%,#8068B5 100%); }
+    .capcard .tile:nth-child(3n)   { background:linear-gradient(135deg,#6B8FEA 0%,#384C87 100%); }
+    .capcard .tile:nth-child(4n)   { background:linear-gradient(135deg,#A58BD9 0%,#5D468E 100%); }
+    .capcard .tile .label { position:relative; z-index:2; color:#fff; font-size:16px; font-weight:700;
+                            text-align:center; line-height:20px; padding:0 8px; text-shadow:0 1px 4px rgba(0,0,0,.5); }
+    .capcard .tile .ph { position:absolute; inset:0; display:flex; align-items:flex-end; justify-content:center;
+                         color:rgba(255,255,255,.38); font-size:11px; padding-bottom:4px; }
+
+    /* ===== 可动流程组件：机制参照 WALL-OSS flywheel（rAF 状态循环 + class 切换 + CSS 过渡），配色用 Spark-0 ===== */
+    .flow { border:1px solid var(--line); border-radius:12px; background:var(--soft); padding:20px; margin:28px 0 8px; }
+    .flow .bar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
+    .flow .bar h5 { font-size:16px; font-weight:600; }
+    .flow .legend { display:flex; gap:14px; font-size:12px; color:var(--muted); }
+    .flow .legend i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; }
+    .flow .top { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:14px; }
+    .flow .pool { border:1px solid var(--primary); background:var(--tint); border-radius:10px;
+                  padding:10px; text-align:center; font-size:13px; font-weight:500; }
+    .flow .units { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+    .flow .unit { border:1px solid var(--line); border-radius:10px; background:#fff; padding:10px;
+                  text-align:center; transition:border-color .3s, box-shadow .3s, background .3s; }
+    .flow .unit .uid { font-size:11px; color:var(--muted); text-align:left; }
+    .flow .unit svg { width:44px; height:34px; margin:4px auto; display:block; }
+    .flow .unit .st { font-size:12px; font-weight:600; margin-top:2px; }
+    .flow .unit .prog { height:3px; background:var(--line); border-radius:2px; margin-top:8px; overflow:hidden; }
+    .flow .unit .prog i { display:block; height:100%; width:0; background:var(--primary); }
+    .flow .unit.run { border-color:#6f8dea; background:#f2f5ff; } .flow .unit.run .st { color:#365ec4; } .flow .unit.run .prog i { background:#4572E7; }
+    .flow .unit.wait { border-color:#C4B3ED; background:#f8f5ff; } .flow .unit.wait .st { color:#8166bb; }
+    .flow .unit.take { border-color:#8a6bc8; background:#efeaff; } .flow .unit.take .st { color:#7353ad; }
+    .flow .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; align-items:center; }
+    .flow .tab { border:1px solid var(--line); background:#fff; border-radius:8px; padding:7px 12px;
+                 font-size:12px; color:var(--muted); cursor:pointer; transition:all .2s; }
+    .flow .tab.on { border-color:var(--primary); background:var(--tint); color:var(--primary); font-weight:600; }
+    .flow .pause { margin-left:auto; border:1px solid var(--line); background:#fff; border-radius:8px;
+                   padding:7px 12px; font-size:12px; cursor:pointer; }
+    .flow .desc { margin-top:12px; font-size:13px; line-height:20px; color:var(--muted); }
+
+    /* ===== 右侧目录（视觉样式见 experiment-figures.css） ===== */
+    .toc { position:sticky; top:100px; }
+
+    /* ===== 页脚 ===== */
+    footer { border-top:1px solid var(--line); margin-top:80px; padding:40px 0; background:var(--soft); }
+    footer .cols { display:flex; justify-content:space-between; gap:24px; flex-wrap:wrap;
+                   font-size:14px; color:var(--muted); }
+
+    /* ===== 响应式 ===== */
+    @media (max-width:1100px) {
+      .content { grid-template-columns:minmax(0,var(--article)); }
+      .toc { display:none; }
+    }
+    @media (max-width:760px) {
+      .page { padding:0 20px; }
+      .hero h1 { font-size:30px; }
+      .capcard .grid { grid-template-columns:repeat(2,1fr); }
+      .nav ul { gap:16px; }
+      .nav ul li.hide-sm { display:none; }
+    }
+</style>
+<style>#task-radar .metric-panel{display:none}#metric-0:checked~.panel-0,#metric-1:checked~.panel-1{display:block}#task-radar .model-radars>label{margin-right:1em;cursor:pointer}#task-radar .model-radars table{table-layout:auto}#task-radar .model-radars svg{max-width:760px;margin:auto}</style>
+<style>
+#task-radar { --r-muted: #424961; font-weight: 450 }
+#task-radar .model-radars svg text { font-family: system-ui, sans-serif; fill: #22283c; font-weight: 600 }
+#task-radar .model-radars svg .ring-label { fill: #3d425a; paint-order: stroke; stroke: white; stroke-width: 4px; stroke-linejoin: round }
+#task-radar .model-radars label { font-weight: 600; color: #282c42; padding-left: 5px }
+#task-radar .model-radars input { accent-color: #4565bf }
+#task-radar .model-radars th { font-size: 13px; font-weight: 650; color: #30364f }
+#task-radar .model-radars td { font-size: 14px; font-weight: 500; color: #30364f }
+#task-radar .model-radars thead th {
+  background: #e7eaff;
+  color: #343b79;
+  border-color: #c6cbea;
+}
+#task-radar .model-radars tbody td {
+  background: #f4f7ff;
+  border-color: #d8dcef;
+}
+#task-radar .model-radars tbody tr:nth-child(even) td { background: #f5f1fc }
+#task-radar .model-radars tbody tr:last-child td {
+  background: #e8e2f8;
+  color: #403366;
+  font-weight: 650;
+  border-top: 2px solid #ab9cca;
+}
+</style>
+<style>
+#task-radar .metric-panel .r-table-scroll {max-height:none; border:1px solid #c2c7e1; border-radius:10px; overflow:auto}
+#task-radar .metric-panel table {table-layout:fixed; min-width:580px; width:100%; line-height:1.45}
+#task-radar .metric-panel .r-table-scroll th {width:18%}
+#task-radar .metric-panel .r-table-scroll th:first-child {width:34%}
+#task-radar .metric-panel .r-table-scroll th:nth-child(2) {width:12%}
+#task-radar .metric-panel .r-table-scroll :is(th,td) {padding:13px 10px; vertical-align:middle; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums}
+#task-radar .metric-panel .r-table-scroll :is(th,td):first-child {text-align:left; white-space:normal; overflow-wrap:normal; word-break:normal; font-weight:650}
+#task-radar .metric-panel .r-table-scroll th {background:#403d82; color:white; font-size:17px; font-weight:700; position:static}
+#task-radar .metric-panel .r-table-scroll td {font-size:17px}
+#task-radar .metric-panel h4.table-heading {font-size:23px; line-height:1.35; color:#29265f; font-weight:700; margin:22px 0 12px}
+</style><style>#task-radar .radar-replay{display:block;margin:10px 12px 0 auto;padding:6px 13px;border:1px solid #bbb5df;border-radius:6px;background:#f3f0fc;color:#443879;font-weight:600}</style><style>#metric-guide{scroll-margin-top:82px}html:has(#metric-guide:target){scroll-behavior:auto}</style><style>
+#task-radar .radar-controls,#task-radar .model-picker {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#task-radar .radar-controls {margin:14px 0 6px;justify-content:space-between}
+#task-radar .radar-controls .radar-replay {margin:0}
+#task-radar .model-picker button {border:1px solid #c6c4da;background:white;color:var(--accent);border-radius:6px;font-weight:600;padding:5px 10px}
+#task-radar .model-picker button[aria-pressed=true] {background:var(--accent);border-color:var(--accent);color:white}
+</style><style>
+#task-radar .gallery-open {display:inline-block; margin:6px 0 0; padding:8px 15px; border:1px solid #a59bcf; border-radius:7px; background:#f1eefb; color:#49397d; font-weight:600}
+#task-radar .gallery-open:hover {background:#e7e2f8}
+#dataset {scroll-margin-top:85px}
+</style>
+<style>
+    /* ===== Ego article: content-specific components ===== */
+    .hero { padding:76px 0 84px; }
+    .hero .eyebrow { display:inline-flex; align-items:center; gap:8px; margin-bottom:22px; padding:6px 12px;
+                     border:1px solid rgba(255,255,255,.18); border-radius:999px; color:#cbd5f3;
+                     font-size:12px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; }
+    .hero .eyebrow::before { content:""; width:7px; height:7px; border-radius:50%; background:#9eb8ff; }
+    .hero h1 { max-width:960px; margin:0 auto; font-size:52px; line-height:1.12; letter-spacing:-.035em; }
+    .hero .subtitle { max-width:760px; margin:20px auto 0; color:#b9c1d8; line-height:1.6; }
+    .hero .meta { color:#aeb7d0; }
+    .hero .meta .team { font-size:16px; }
+    .hero .actions { margin-top:28px; }
+    .hero .btn { transition:transform .2s, background .2s, opacity .2s; }
+    .hero .btn:hover { transform:translateY(-1px); }
+    .hero-visual { max-width:1050px; margin:48px auto 0; padding:12px; border:1px solid rgba(255,255,255,.12);
+                   border-radius:20px; background:rgba(255,255,255,.055); box-shadow:0 28px 70px rgba(0,0,0,.2); }
+    .hero-stats { display:grid; grid-auto-columns:minmax(0,1fr); grid-auto-flow:column; overflow:hidden; border-radius:12px;
+                  background:linear-gradient(135deg,rgba(69,114,231,.22),rgba(196,179,237,.09)); }
+    .hero-stat { padding:28px 20px; border-right:1px solid rgba(255,255,255,.1); color:inherit; transition:background .2s; }
+    .hero-stat:hover { background:rgba(255,255,255,.045); }
+    .hero-stat:last-child { border-right:0; }
+    .hero-stat strong { display:block; color:#fff; font-size:clamp(24px,2.4vw,34px); line-height:1.1; font-weight:650; white-space:nowrap; }
+    .hero-stat span { display:block; margin-top:9px; color:#b9c1d8; font-size:13px; line-height:1.5; }
+    #task-radar .r-card { overflow:hidden; border:1px solid var(--line); border-radius:14px; background:#fff;
+                          box-shadow:0 10px 30px rgba(32,42,80,.04); }
+    #task-radar .r-head { padding:22px 24px 14px; border-bottom:1px solid var(--line); background:var(--soft); }
+    #task-radar .r-head h4 { margin:0 0 8px; font-size:20px; }
+    #task-radar .r-head p { margin:0; font-size:13px; line-height:1.7; }
+    #task-radar svg { display:block; width:100%; height:auto; }
+    .research-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:28px 0; }
+    .research-card { padding:22px; border:1px solid var(--line); border-radius:14px; background:#fff;
+                     box-shadow:0 8px 26px rgba(32,42,80,.035); }
+    .research-card .num { display:block; color:var(--primary); font-size:12px; font-weight:700; letter-spacing:.12em; }
+    .research-card h3 { margin:10px 0 10px; font-size:18px; }
+    .research-card p { margin:0; color:var(--muted); font-size:14px; line-height:1.7; }
+    .metric-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:26px 0; }
+    .metric-card { padding:20px; border:1px solid var(--line); border-radius:12px; background:var(--soft); }
+    .metric-card strong { display:block; font-size:28px; line-height:1.2; color:#293b72; }
+    .metric-card span { display:block; margin-top:7px; color:var(--muted); font-size:12px; line-height:1.5; }
+    /* ===== 数据表：学术三线表（去外框与斑马纹，粗细规则线 + 大留白） ===== */
+    .table-scroll, .position-table { margin:30px 0 12px; overflow-x:auto; }
+    .table-scroll table, .position-table table { margin:0; min-width:600px; width:100%; border-collapse:collapse;
+      border-top:2px solid #403d82; border-bottom:2px solid #403d82;
+      font-size:14.5px; font-variant-numeric:tabular-nums; }
+    .position-table table { min-width:480px; }
+    .table-scroll caption, .position-table caption { caption-side:top; text-align:left; padding:0 2px 14px;
+      font-size:13.5px; line-height:1.6; color:var(--muted); }
+    .table-scroll caption strong, .position-table caption strong { color:#2a3040; font-weight:650; margin-right:.5em; }
+    .table-scroll th, .table-scroll td, .position-table th, .position-table td { border:0; padding:12px 18px 12px 0; text-align:left; }
+    .table-scroll th:last-child, .table-scroll td:last-child,
+    .position-table th:last-child, .position-table td:last-child { padding-right:2px; }
+    .table-scroll th, .position-table th { background:transparent; font-size:12.5px; font-weight:600;
+      letter-spacing:.03em; color:var(--muted); }
+    .table-scroll thead tr:last-child th, .position-table thead tr:last-child th { border-bottom:1px solid #c2c7e1; }
+    .table-scroll thead tr:first-child th[colspan] { border-bottom:1px solid #e3e7f0; }
+    .table-scroll td, .position-table td { line-height:1.5; color:#23273b; }
+    #table-2 :is(th,td):not(:first-child), #table-3 :is(th,td):not(:first-child),
+    #table-4 :is(th,td):not(:first-child), #table-3a :is(th,td):not(:first-child),
+    #table-5 :is(th,td):not(:first-child) { text-align:right; }
+    #table-3 thead tr:first-child th[colspan], #table-5 thead tr:first-child th[colspan] { text-align:center; }
+    .table-scroll .task-id { margin-left:7px; font-size:11px; color:#9aa0b4; font-variant-numeric:tabular-nums; }
+    .table-scroll td.na { color:#c3c9d8; }
+    .table-scroll td.pair-high { color:#2f4fd0; font-weight:600; }
+    .table-scroll tr.row-best td { background:#f3f6ff; }
+    .table-scroll tr.row-best td:first-child { box-shadow:inset 2.5px 0 0 var(--primary); }
+    .table-scroll tbody tr:hover td, .position-table tbody tr:hover td { background:#fafbfe; }
+    .table-scroll tbody tr.row-best:hover td { background:#edf3ff; }
+    .status { display:inline-block; padding:3px 9px; border-radius:999px; background:#eeeff5; color:#656b7d;
+              font-size:11px; font-weight:600; white-space:nowrap; }
+    .status.done { background:#e8f5ef; color:#237456; }
+    .status.progress { background:#eaf0ff; color:#365ec4; }
+    .status.pending { background:#f2eff9; color:#76658e; }
+    .note { margin:24px 0; padding:18px 20px; border:1px solid #dfe4f4; border-radius:12px; background:#f6f8ff; }
+    .note p { margin:0; color:#4d5877; font-size:14px; line-height:1.75; }
+    .note strong { color:#293b72; }
+    .paper-figure { margin:28px 0 8px; overflow:hidden; border:1px solid var(--line); border-radius:14px; background:#fff;
+                    box-shadow:0 10px 30px rgba(32,42,80,.04); }
+    .paper-figure a { display:block; }
+    .paper-figure img { display:block; width:100%; height:auto; }
+    .paper-figure:hover { border-color:#c4cdef; }
+    .method-strip { display:grid; grid-template-columns:repeat(3,1fr); gap:0; margin:26px 0; overflow:hidden;
+                    border:1px solid var(--line); border-radius:12px; background:#fff; }
+    .method-strip > div { padding:18px; border-right:1px solid var(--line); }
+    .method-strip > div:last-child { border-right:0; }
+    .method-strip strong { display:block; color:#543b87; font-size:15px; font-weight:700; }
+    .method-strip span { display:block; margin-top:6px; color:var(--muted); font-size:12px; line-height:1.6; }
+    article .refs a { overflow-wrap:anywhere; }
+    .category-list { display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 28px; }
+    .category-list span { padding:7px 11px; border:1px solid var(--line); border-radius:8px; background:#fff;
+                          color:#545d76; font-size:12px; line-height:1.4; }
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:24px 0; }
+    .two-col > div { padding:20px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+    .two-col h4 { margin:0 0 8px; }
+    .two-col p { margin:0; color:var(--muted); font-size:14px; line-height:1.7; }
+    .task-list { margin:20px 0 26px; padding-left:22px; list-style:disc; }
+    .task-list li { margin:8px 0; padding-left:4px; color:var(--muted); font-size:15px; line-height:1.7; }
+    article h2 { scroll-margin-top:86px; }
+    article h3 { scroll-margin-top:86px; }
+    .toc { top:92px; }
+    footer .source-note { max-width:720px; line-height:1.7; }
+    @media (max-width:900px) {
+      .hero h1 { font-size:42px; }
+      .research-grid { grid-template-columns:1fr; }
+      .method-strip { grid-template-columns:1fr; }
+      .method-strip > div { border-right:0; border-bottom:1px solid var(--line); }
+      .method-strip > div:last-child { border-bottom:0; }
+      .metric-grid { grid-template-columns:repeat(2,1fr); }
+    }
+    @media (max-width:760px) {
+      .hero { padding:56px 0 62px; }
+      .hero h1 { font-size:34px; }
+      .hero .subtitle { font-size:17px; }
+      .hero-stats { grid-auto-flow:row; grid-template-columns:1fr; }
+      .hero-stat { padding:22px 10px; }
+      .hero-stat strong { font-size:20px; }
+      .hero-stat { border-right:0; }
+      .hero-stat:not(:last-child) { border-bottom:1px solid rgba(255,255,255,.1); }
+      .two-col { grid-template-columns:1fr; }
+      .content { margin-top:44px; }
+      article section { margin-bottom:52px; }
+      .nav .logo { font-size:17px; }
+      .nav ul { gap:12px; }
+      .nav ul a { font-size:13px; }
+    }
+    @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+</style><style>
+#training-stages{scroll-margin-top:82px}
+.stage-chart{margin:16px 0 28px;border-block:1px solid #d9dbe6;padding:14px 0;color:#25293f}
+.stage-chart input{position:relative;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}.stage-chart input,.stage-chart label{grid-row:1}.stage-chart :is(#stage-0,[for=stage-0]){grid-column:1}.stage-chart :is(#stage-2,[for=stage-2]){grid-column:2}
+.stage-chart{display:grid;grid-template-columns:repeat(2,max-content) minmax(0,1fr);gap:4px;position:relative}
+.stage-chart label{font:inherit;text-align:center;font-size:15px;font-weight:550;border:1px solid #d7d9e2;border-radius:20px;padding:5px 12px;line-height:1.35;cursor:pointer}
+.stage-chart input:checked+label{background:#513a86;color:white;border-color:#513a86}
+.stage-chart input:focus-visible+label{outline:2px solid #513a86;outline-offset:2px}
+.stage-chart input:hover+label{box-shadow:0 0 0 1px #866ebb}.stage-view{grid-column:1/-1;display:none;margin-top:10px;border-top:1px solid #dddfe9;padding:8px 4px 4px}.stage-view .stage-intro{font-size:15px;line-height:1.65;color:#34394e;margin:12px 0}
+#stage-0:checked~.view-0,#stage-2:checked~.view-2{display:block}
+.stage-flow{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr);align-items:center;margin:20px 0}
+.stage-node{padding:14px 10px;text-align:center;border:1px solid #b9cddd;border-radius:6px;background:#f2f7fb;line-height:1.4;font-size:15px;font-weight:550}
+.stage-node:nth-child(3){background:#f3eff9;border-color:#cabbdc}
+.stage-node:last-child{background:#fbf3e9;border-color:#dcc4aa}
+.stage-node small{display:block;font-size:12px;font-weight:450;color:#57596b;margin-top:6px}
+.stage-arrow{text-align:center;color:#76798a}
+.stage-view .stage-note{font-size:14px;line-height:1.55;color:#505569;margin:10px 0}
+.stage-bars{display:flex;height:10px;overflow:hidden;border-radius:2px}.stage-bars i{background:#677ca0}.stage-bars i:nth-child(2){background:#a08ac0}.stage-bars i:nth-child(3){background:#ca9e68}
+.stage-ratios{display:flex;gap:12px}.stage-ratios>div{flex:1;font-size:13px;text-align:center}.stage-ratios .stage-bars{margin-top:4px}
+@media(max-width:600px){.stage-flow{grid-template-columns:1fr;margin:12px 0}.stage-arrow{transform:rotate(90deg)}.stage-node{padding:8px}.stage-chart label{font-size:13px}}
+</style><link rel="stylesheet" href="result-bars.css?v=vertical-1">
+<style>
+.vqa-types{margin:20px 0 26px;border-top:1px solid #dadce7}
+.vqa-types>div{display:grid;grid-template-columns:minmax(105px,25%) 1fr;gap:16px;padding:12px 0;border-bottom:1px solid #e2e4ec;align-items:baseline}
+.vqa-types dt{font-weight:600;color:#514678}.vqa-types dd{margin:0;color:#3b4054}
+</style><style>
+/* ===== Hero: quiet light canvas, restrained blue/purple accents ===== */
+header {background:rgba(253,252,255,.86); backdrop-filter:blur(10px); color:var(--text); border-bottom:1px solid var(--line)}
+header::before {content:""; position:absolute; top:0; left:0; right:0; height:2px;
+                background:linear-gradient(90deg,#4572E7 0%, #8659ab 100%)}
+header.scrolled {background:rgba(253,252,255,.94); color:var(--text)}
+.nav .logo::before {content:""; display:inline-block; width:9px; height:9px; border-radius:3px;
+                    margin-right:9px; background:linear-gradient(135deg,#4572E7,#8659ab)}
+header, header.scrolled {background:rgba(251,251,253,.72); -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px); border-bottom-color:rgba(18,21,42,.08)}
+header.scrolled {box-shadow:0 6px 20px rgba(18,21,42,.05)}
+.nav {height:60px; gap:26px; justify-content:flex-start}
+.nav .logo {font-size:19px; letter-spacing:-.01em; flex-shrink:0; margin-right:auto}
+.nav ul {gap:26px; min-width:0}
+.nav ul a {position:relative; display:block; padding:6px 0; white-space:nowrap; font-size:15px; font-weight:500; color:#4a5068; transition:color .15s}
+.nav ul a:hover, .nav ul a[aria-current] {color:var(--primary); opacity:1}
+.nav ul a[aria-current]::after {content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; border-radius:2px; background:var(--primary)}
+.nav-actions {display:flex; align-items:center; gap:10px; flex-shrink:0; padding-left:18px; border-left:1px solid rgba(18,21,42,.1)}
+.nav-actions a {white-space:nowrap; border-radius:980px; padding:5px 14px; font-size:13px; font-weight:500; line-height:1.35; letter-spacing:-.005em;
+                -webkit-backdrop-filter:saturate(180%) blur(14px); backdrop-filter:saturate(180%) blur(14px);
+                transition:background .2s, box-shadow .2s, color .2s, transform .2s}
+.nav-actions a:active {transform:scale(.97)}
+.nav-actions .nav-cta {color:#fff; background:linear-gradient(180deg,rgba(94,132,240,.92),rgba(62,102,226,.92));
+                       box-shadow:inset 0 1px 0 rgba(255,255,255,.38), inset 0 -1px 0 rgba(20,40,130,.18), 0 0 0 .5px rgba(30,60,170,.35), 0 4px 14px rgba(69,114,231,.28)}
+.nav-actions .nav-cta:hover, .nav-actions .nav-cta[aria-current] {background:linear-gradient(180deg,rgba(108,145,246,.95),rgba(72,112,234,.95));
+                       box-shadow:inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(20,40,130,.18), 0 0 0 .5px rgba(30,60,170,.35), 0 6px 18px rgba(69,114,231,.34)}
+.nav-actions .nav-lang {color:#1d1d1f; background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.48));
+                        box-shadow:inset 0 1px 0 rgba(255,255,255,.95), 0 0 0 .5px rgba(18,21,42,.14), 0 2px 8px rgba(18,21,42,.07)}
+.nav-actions .nav-lang:hover {color:var(--primary); background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.7));
+                        box-shadow:inset 0 1px 0 #fff, 0 0 0 .5px rgba(69,114,231,.35), 0 4px 12px rgba(18,21,42,.09)}
+@media (max-width:1100px) { .nav ul li.hide-sm {display:none} }
+@media (max-width:760px) {
+  .nav {height:auto; flex-wrap:wrap; row-gap:0; padding-top:10px}
+  .nav .logo {font-size:17px}
+  .nav-actions {order:1; gap:10px; padding-left:0; border-left:0}
+  .nav ul {order:2; flex-basis:100%; gap:20px; overflow-x:auto; scrollbar-width:none; margin:2px -20px 0; padding:0 20px 4px}
+  .nav ul::-webkit-scrollbar {display:none}
+  .nav ul li.hide-sm {display:list-item}
+  .nav ul a {font-size:14px}
+  .nav-actions a {padding:4px 12px}
+  article section, article h2, article h3 {scroll-margin-top:108px}
+}
+.hero {padding:88px 0 78px; color:var(--text); border-bottom:1px solid var(--line);
+       background:radial-gradient(840px 300px at 50% -140px, rgba(69,114,231,.09), transparent 66%),
+                  radial-gradient(620px 260px at 90% -80px, rgba(134,89,171,.07), transparent 60%),
+                  linear-gradient(180deg,#fafbff 0%, #fdfcff 72%)}
+.hero .video {max-width:1024px; margin:0 auto 56px; border:1px solid var(--line); border-radius:14px; background:#0b0d14; box-shadow:none; display:block}
+.hero h1 {max-width:880px; margin:0 auto; font-size:clamp(28px,3.6vw,44px); font-weight:600; line-height:1.16; letter-spacing:-.02em; color:#12152a}
+.hero h1 .brand-mark {background:linear-gradient(94deg,#3f6fe6 0%, #8659ab 100%);
+                      -webkit-background-clip:text; background-clip:text; color:transparent}
+.project-credits {max-width:52rem; margin:2rem auto 0; scroll-margin-top:6rem; text-align:center}
+.credits-line {display:flex; flex-direction:column; align-items:center; gap:.35rem; margin:.9rem 0}
+.credits-role {font-size:.74rem; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:#8a90a6}
+.credits-names {color:#1c2138; font-size:1rem; line-height:1.6; font-weight:450}
+.credits-names sup {font-size:.68em; margin-left:.12em}
+.credit-person {display:inline-block; white-space:nowrap}
+.credits-affiliations {display:flex; flex-wrap:wrap; justify-content:center; gap:.25rem 1rem; margin:1rem auto 0; color:#6c738a; font-size:.76rem; line-height:1.6}
+.credits-affiliations span {white-space:nowrap}
+.credits-affiliations sup {font-size:.8em}
+.credits-notes {margin:.65rem 0 0}
+.credits-notes small {color:#9aa0b4; font-size:.72rem; letter-spacing:.02em}
+.hero .institutions {display:flex; flex-wrap:nowrap; align-items:center; justify-content:center; gap:clamp(6px,2.2vw,28px); margin:1.9rem auto 0; scroll-margin-top:6rem}
+.hero .institutions img {display:block; flex:0 1 auto; min-width:0; height:42px; max-width:18%; width:auto; object-fit:contain; opacity:.92}
+.hero .institutions img[src$="sjtu-bilingual.png"] {height:56px}
+.hero .resource-marks {gap:10px; margin-top:1.9rem}
+.resource-marks :is(span, a) {display:inline-flex; text-decoration:none; align-items:center; gap:7px; padding:5px 14px; border:1px solid #d9dce8; border-radius:20px; color:#3a415a; background:#fff; font-size:13px; font-weight:500; transition:border-color .2s, color .2s}
+.resource-marks :is(span, a):hover {border-color:#b9c4ea; color:#2f4fd0}
+.resource-marks i {font:normal 14px/1 system-ui; color:#6a7088}
+@media(max-width:620px) {
+  .hero {padding:56px 0 60px}
+  .hero .video {margin-bottom:40px}
+  .hero .institutions {gap:6px}
+  .hero .institutions img {height:30px; max-width:18%}
+  .hero .institutions img[src$="sjtu-bilingual.png"] {height:42px}
+}
+</style>
+<style>
+.toc ul {list-style:none; padding:0; margin:0}
+/* Stable rail: fixed height with internal scroll; only top level visible until active */
+.toc nav {max-height:calc(100vh - 150px); overflow-y:auto; overscroll-behavior:contain;
+          scrollbar-width:thin; scrollbar-color:#d4d7e2 transparent}
+.toc nav li > ul {display:none}
+.toc nav li.is-open > ul {display:block}
+.toc nav li:has(> ul) > a {cursor:pointer}
+.toc a {display:block}
+#contents {scroll-margin-top:6rem}
+@media (max-width:1100px) {
+  .content > .toc {display:block; position:static; grid-row:1; margin-bottom:1rem}
+  .toc nav {max-height:none}
+}
+</style>
+<link rel="stylesheet" href="experiment-figures.css?v=20">
+<style>
+.metric-example { margin:1rem 0; }
+
+.metric-example .trial-example { max-width:34rem; }
+.trial-example, .trial-pair figure { margin: 1rem 0; min-width: 0; }
+.trial-example img, .trial-pair video { display: block; width: 100%; height: auto; }
+.trial-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 600px) { .trial-pair { grid-template-columns: 1fr; gap: 0; } }
+</style>
+<link rel="stylesheet" href="sample-results.css?v=2">
+<link rel="stylesheet" href="paper-charts.css?v=67">
+<link rel="stylesheet" href="site-ux.css?v=3">
+<link rel="stylesheet" href="hero-ego.css?v=7">
+<link rel="stylesheet" href="gallery.css?v=12">
+</head>
+<body class="zg-page">
+<header><div class="page nav">
+  <a class="logo" href="index.html#hero"><span>EgoCraft</span></a>
+  <ul><li class="hide-sm"><a href="index.html#abstract">Overview</a></li><li><a href="index.html#data-engine">Data</a></li><li><a href="index.html#model">Model</a></li><li><a href="index.html#capabilities">Zero-shot</a></li><li><a href="index.html#posttrain-eval">Post-training</a></li><li><a href="index.html#ablations">Ablations</a></li><li class="hide-sm"><a href="index.html#bibtex">Cite</a></li></ul>
+  <div class="nav-actions"><a class="nav-cta" href="tasks.html" aria-current="page">Task gallery</a><a class="nav-lang" lang="zh-CN" href="tasks-zh.html">中文</a></div>
+</div></header>
+<main class="page zg">
+<a class="zg-back" href="index.html#taxonomy-title">← Back to the paper page</a>
+<h1>Zero-shot task gallery</h1>
+<p class="zg-intro">One pre-trained checkpoint, no task-specific fine-tuning. Each task is a new language instruction run five times on AgiBot G02 with SP-90D grippers. Videos and numbers on this page come from the 100K-hour pre-training checkpoint; only tasks solved at least once are listed.</p>
+<div class="zg-stats"><div><strong>100</strong><span>unseen tasks</span></div><div><strong>8</strong><span>capabilities</span></div><div><strong>66</strong><span>tasks solved at least once</span></div><div><strong>41.0%</strong><span>full-task success</span></div></div>
+<div class="zg-tiles"><button type="button" class="zg-tile" data-cat="grounding" style="--c:#2F4F9E"><video src="media/zs/cat-grounding.mp4?v=12" poster="media/zs/cat-grounding.jpg?v=12" muted loop playsinline preload="none"></video><span class="zg-shade"></span><span class="zg-name">Instruction grounding</span><span class="zg-sub">21 tasks · 53% success</span></button><button type="button" class="zg-tile" data-cat="objects" style="--c:#4572E7"><video src="media/zs/cat-objects.mp4?v=12" poster="media/zs/cat-objects.jpg?v=12" muted loop playsinline preload="none"></video><span class="zg-shade"></span><span class="zg-name">Object generalization</span><span class="zg-sub">20 tasks · 57% success</span></button><button type="button" class="zg-tile" data-cat="tools" style="--c:#6F8DEA"><video src="media/zs/cat-tools.mp4?v=12" poster="media/zs/cat-tools.jpg?v=12" muted loop playsinline preload="none"></video><span class="zg-shade"></span><span class="zg-name">Tool use</span><span class="zg-sub">16 tasks · 28% success</span></button><button type="button" class="zg-tile" data-cat="nonrigid" style="--c:#7FA0EE"><video src="media/zs/cat-nonrigid.mp4?v=12" poster="media/zs/cat-nonrigid.jpg?v=12" muted loop playsinline preload="none"></video><span class="zg-shade"></span><span class="zg-name">Non-rigid objects</span><span class="zg-sub">11 tasks · 42% success</span></button><button type="button" class="zg-tile" data-cat="placement" style="--c:#9C86D6"><video src="media/zs/cat-placement.mp4?v=12" poster="media/zs/cat-placement.jpg?v=12" muted loop playsinline preload="none"></video><span class="zg-shade"></span><span class="zg-name">Stable placement</span><span class="zg-sub">9 tasks · 27% success</span></button><button type="button" class="zg-tile" data-cat="insertion" style="--c:#8659AB"><video src="media/zs/cat-insertion.mp4?v=12" poster="media/zs/cat-insertion.jpg?v=12" muted loop playsinline preload="none"></video><span class="zg-shade"></span><span class="zg-name">Insertion</span><span class="zg-sub">8 tasks · 30% success</span></button><button type="button" class="zg-tile" data-cat="articulated" style="--c:#7E68C2"><video src="media/zs/cat-articulated.mp4?v=12" poster="media/zs/cat-articulated.jpg?v=12" muted loop playsinline preload="none"></video><span class="zg-shade"></span><span class="zg-name">Articulated objects</span><span class="zg-sub">8 tasks · 32% success</span></button><button type="button" class="zg-tile" data-cat="retrieval" style="--c:#5B6B93"><video src="media/zs/cat-retrieval.mp4?v=12" poster="media/zs/cat-retrieval.jpg?v=12" muted loop playsinline preload="none"></video><span class="zg-shade"></span><span class="zg-name">Retrieval</span><span class="zg-sub">7 tasks · 29% success</span></button></div>
+<section class="zg-list" id="tasks">
+<div class="zg-bar"><div class="zg-chips"><button type="button" data-cat="all">All</button><button type="button" data-cat="grounding" style="--c:#2F4F9E">Instruction grounding</button><button type="button" data-cat="objects" style="--c:#4572E7">Object generalization</button><button type="button" data-cat="tools" style="--c:#6F8DEA">Tool use</button><button type="button" data-cat="nonrigid" style="--c:#7FA0EE">Non-rigid objects</button><button type="button" data-cat="placement" style="--c:#9C86D6">Stable placement</button><button type="button" data-cat="insertion" style="--c:#8659AB">Insertion</button><button type="button" data-cat="articulated" style="--c:#7E68C2">Articulated objects</button><button type="button" data-cat="retrieval" style="--c:#5B6B93">Retrieval</button></div></div>
+<p class="zg-desc" aria-live="polite"></p>
+<div class="zg-grid"></div>
+</section>
+</main>
+<div class="zg-modal" hidden><div class="zg-dialog" role="dialog" aria-modal="true" aria-labelledby="zg-title">
+<button type="button" class="zg-x" aria-label="Close">×</button>
+<video controls playsinline preload="none"></video><p class="zg-nov">Video not available for this task.</p>
+<div class="zg-info"><div class="zg-hd"><span class="zg-cat"></span><b id="zg-title"></b></div><p class="zg-ins"></p><div class="zg-trials"></div><p class="zg-meta"></p></div>
+<div class="zg-nav"><button type="button" data-step="-1">← Previous</button><button type="button" data-step="1">Next →</button></div>
+</div></div>
+<script type="application/json" id="zg-data">{"cats":[{"slug":"grounding","color":"#2F4F9E","name":"Instruction grounding","desc":"Pick the target from attributes, spatial relations or constraints in the instruction.","ids":[6,40,56,62,71,78,85,90,7,76,80,27,79,4,5,49],"n":21,"sr":53.3},{"slug":"objects","color":"#4572E7","name":"Object generalization","desc":"Grasp, carry, place and hand over objects of new shapes and materials.","ids":[2,10,32,36,67,68,86,50,60,29,57,8,9,51,70,93],"n":20,"sr":57.0},{"slug":"tools","color":"#6F8DEA","name":"Tool use","desc":"Act through a held tool: wipe, sweep, pour, scoop or stir.","ids":[19,20,81,82,18,55,66,89],"n":16,"sr":27.5},{"slug":"nonrigid","color":"#7FA0EE","name":"Non-rigid objects","desc":"Cloth, paper, rope and socks that deform under contact.","ids":[61,63,65,95,3,28,43],"n":11,"sr":41.8},{"slug":"placement","color":"#9C86D6","name":"Stable placement","desc":"Stack, nest or set an object upright on a stable support.","ids":[96,14,13,26,73],"n":9,"sr":26.7},{"slug":"insertion","color":"#8659AB","name":"Insertion","desc":"Fit an object into a tight opening or onto a hook.","ids":[53,33,16,34],"n":8,"sr":30.0},{"slug":"articulated","color":"#7E68C2","name":"Articulated objects","desc":"Operate lids, drawers, caps and latches along their joints.","ids":[22,64,21,23,35,69],"n":8,"sr":32.5},{"slug":"retrieval","color":"#5B6B93","name":"Retrieval","desc":"Take an object out of a container, off a shelf or from under a cover.","ids":[94,91,24,1],"n":7,"sr":28.6}],"tasks":{"6":{"zh":"苹果放进红筐","en":"Put the apple into the red basket with the right arm","succ":5,"cat":"grounding","trials":["Success","Success","Success","Success","Success"],"ok":[true,true,true,true,true],"video":true,"shown":1},"40":{"zh":"马克杯放到桌子左侧","en":"The left arm places a mug on the left side of the table","succ":5,"cat":"grounding","trials":["Success","Success","Success","Success","Success"],"ok":[true,true,true,true,true],"video":true,"shown":1},"56":{"zh":"瓶子放到桌子右侧","en":"The right arm places the bottle on the right side of the table","succ":5,"cat":"grounding","trials":["Success","Success","Success","Success","Success"],"ok":[true,true,true,true,true],"video":true,"shown":0},"62":{"zh":"勺子放到桌子右边","en":"The right arm places the spoon on the right side of the table","succ":5,"cat":"grounding","trials":["Success","Success","Success","Success","Success"],"ok":[true,true,true,true,true],"video":true,"shown":2},"71":{"zh":"鼠标放进黄色收纳盒","en":"The right arm places the mouse in the yellow storage box","succ":5,"cat":"grounding","trials":["Success","Success","Success","Success","Success"],"ok":[true,true,true,true,true],"video":true,"shown":0},"78":{"zh":"饮料放进蓝色购物篮","en":"The right arm places the bottled drink into the blue shopping basket","succ":5,"cat":"grounding","trials":["Success","Success","Success","Success","Success"],"ok":[true,true,true,true,true],"video":true,"shown":3},"85":{"zh":"扫帚放到桌子右侧","en":"The right arm places the broom on the right side of the table","succ":5,"cat":"grounding","trials":["Success","Success","Success","Success","Success"],"ok":[true,true,true,true,true],"video":true,"shown":0},"90":{"zh":"毛巾放到桌子中间","en":"The right arms  to place a towel in the middle of the table","succ":5,"cat":"grounding","trials":["Success","Success","Success","Success","Success"],"ok":[true,true,true,true,true],"video":true,"shown":0},"7":{"zh":"把红色方块放入纸杯中","en":"Put the red square into the paper cup","succ":3,"cat":"grounding","trials":["Success","Success","Success","Wrong placement","Wrong placement"],"ok":[true,true,true,false,false],"video":true,"shown":2},"76":{"zh":"水杯放到电脑前的杯垫上","en":"Place the cup on the coaster in front of the laptop with the right arm","succ":3,"cat":"grounding","trials":["Success","Success","Success","Wrong placement","Wrong placement"],"ok":[true,true,true,false,false],"video":true,"shown":0},"80":{"zh":"两本书并排靠紧","en":"Place the book right next to the other book so that they touch, using the right arm","succ":3,"cat":"grounding","trials":["Success","Wrong placement","Success","Timed out","Success"],"ok":[true,false,true,false,true],"video":true,"shown":0},"27":{"zh":"把黑盒推到桌子中间","en":"Push the black box to the middle with your right arm","succ":2,"cat":"grounding","trials":["Success","Success","Timed out","Timed out","Timed out"],"ok":[true,true,false,false,false],"video":true,"shown":1},"79":{"zh":"苹果放桌上不要放进碗","en":"Put the apple on the table, not into the bowl, with the right arm","succ":2,"cat":"grounding","trials":["Wrong placement","Wrong placement","Wrong placement","Success","Success"],"ok":[false,false,false,true,true],"video":true,"shown":4},"4":{"zh":"抓起最大的积木","en":"Pick up the largest block with the right arm","succ":1,"cat":"grounding","trials":["Empty grasp","Empty grasp","Success","Wrong object","Timed out"],"ok":[false,false,true,false,false],"video":true,"shown":2},"5":{"zh":"抓起离你最近的杯子","en":"Pick up the nearest cup with the right arm","succ":1,"cat":"grounding","trials":["Empty grasp","Empty grasp","Empty grasp","Success","Wrong object"],"ok":[false,false,false,true,false],"video":true,"shown":3},"49":{"zh":"浅碗放托盘且不碰红杯","en":"Pick up the white shallow bowl and place it on the wooden tray without touching the red cup, using the right arm","succ":1,"cat":"grounding","trials":["Wrong object","Timed out","Empty grasp","Wrong object","Success"],"ok":[false,false,false,false,true],"video":true,"shown":4},"2":{"zh":"擀面杖抓取","en":"Pick up the rolling pin with the right arm","succ":5,"cat":"objects","trials":["Success","Success","Success","Success","Success"],"ok":[true,true,true,true,true],"video":true,"shown":0},"10":{"zh":"馒头抓进盆里","en":"Put the mantou into the basin with the right arm","succ":5,"cat":"objects","trials":["Success","Success","Success","Success","Success"],"ok":[true,true,true,true,true],"video":true,"shown":1},"32":{"zh":"拿起订书机","en":"The left arm picks up the stapler from the table","succ":5,"cat":"objects","trials":["Success","Success","Success","Success","Success"],"ok":[true,true,true,true,true],"video":true,"shown":1},"36":{"zh":"玩具小车放到桌上","en":"The right arm places the toy car on the table","succ":5,"cat":"objects","trials":["Success","Success","Success","Success","Success"],"ok":[true,true,true,true,true],"video":true,"shown":4},"67":{"zh":"橙子放进碗里面","en":"Put the orange into the bowl with your right arm","succ":5,"cat":"objects","trials":["Success","Success","Success","Success","Success"],"ok":[true,true,true,true,true],"video":true,"shown":1},"68":{"zh":"零食放到篮子","en":"The right arm places the bagged snack in the basket","succ":5,"cat":"objects","trials":["Success","Success","Success","Success","Success"],"ok":[true,true,true,true,true],"video":true,"shown":3},"86":{"zh":"拿起海绵","en":"The right arm picks up the sponge","succ":5,"cat":"objects","trials":["Success","Success","Success","Success","Success"],"ok":[true,true,true,true,true],"video":true,"shown":3},"50":{"zh":"拿起盘子","en":"The left arm picks up a plate","succ":4,"cat":"objects","trials":["Success","Success","Empty grasp","Success","Success"],"ok":[true,true,false,true,true],"video":true,"shown":0},"60":{"zh":"夹子放进收纳盒","en":"The right arm places the hair clip into the storage box","succ":4,"cat":"objects","trials":["Success","Released early","Success","Success","Success"],"ok":[true,false,true,true,true],"video":true,"shown":4},"29":{"zh":"左手把遥控器递给右手","en":"Use the left arm to pass the remote control to the right arm","succ":3,"cat":"objects","trials":["Success","Released early","Success","Success","Released early"],"ok":[true,false,true,true,false],"video":true,"shown":3},"57":{"zh":"把剪刀放到白纸上","en":"Pick up the scissors and put them on the white paper with the right arm","succ":3,"cat":"objects","trials":["Success","Success","Wrong placement","Success","Wrong placement"],"ok":[true,true,false,true,false],"video":true,"shown":1},"8":{"zh":"记号笔放进拉开的抽屉","en":"Put the marker pen into the open drawer with the right arm","succ":2,"cat":"objects","trials":["Success","Success","Wrong placement","Wrong placement","Wrong placement"],"ok":[true,true,false,false,false],"video":true,"shown":0},"9":{"zh":"遥控器放到托盘上","en":"Place the remote control onto the tray with the right arm","succ":2,"cat":"objects","trials":["Dropped","Success","Wrong placement","Success","Wrong placement"],"ok":[false,true,false,true,false],"video":true,"shown":1},"51":{"zh":"拿起充电器","en":"The right arm picks up a charger","succ":2,"cat":"objects","trials":["Success","Empty grasp","Empty grasp","Success","Empty grasp"],"ok":[true,false,false,true,false],"video":true,"shown":0},"70":{"zh":"左手把纸杯递给右手","en":"Use the left arm to pass the paper cup to the right arm","succ":1,"cat":"objects","trials":["Success","Timed out","Timed out","Timed out","Timed out"],"ok":[true,false,false,false,false],"video":true,"shown":0},"93":{"zh":"积木放到木板上","en":"The right arm places a block on the white wooden board","succ":1,"cat":"objects","trials":["Wrong placement","Success","Wrong placement","Wrong placement","Wrong placement"],"ok":[false,true,false,false,false],"video":true,"shown":1},"19":{"zh":"擦键盘","en":"Wipe the keyboard with the towel with the right arm","succ":5,"cat":"tools","trials":["Success","Success","Success","Success","Success"],"ok":[true,true,true,true,true],"video":true,"shown":2},"20":{"zh":"擦瓶子","en":"Wipe the bottle with the right arm","succ":5,"cat":"tools","trials":["Success","Success","Success","Success","Success"],"ok":[true,true,true,true,true],"video":true,"shown":3},"81":{"zh":"扫帚扫走纸团","en":"The right arm sweeps the paper balls on the table with the broom","succ":4,"cat":"tools","trials":["Success","Success","Success","Success","Timed out"],"ok":[true,true,true,true,false],"video":true,"shown":0},"82":{"zh":"勺子舀起豆子","en":"Scoop some beans from the bowl with the spoon using the right arm","succ":3,"cat":"tools","trials":["Success","Released early","Released early","Success","Success"],"ok":[true,false,false,true,true],"video":true,"shown":3},"18":{"zh":"倒水","en":"Pour the water from the cup into the bowl with the right arm","succ":2,"cat":"tools","trials":["Success","Released early","Success","Released early","Released early"],"ok":[true,false,true,false,false],"video":true,"shown":0},"55":{"zh":"夹馒头放进碗","en":"Put the steamed bun  into the bowl with the right arm","succ":1,"cat":"tools","trials":["Gripper pressed object","Released early","Gripper pressed object","Timed out","Success"],"ok":[false,false,false,false,true],"video":true,"shown":4},"66":{"zh":"勺子在碗里搅拌","en":"Stir the spoon in the bowl in a circle with the right arm","succ":1,"cat":"tools","trials":["Released early","Success","Released early","Released early","Released early"],"ok":[false,true,false,false,false],"video":true,"shown":1},"89":{"zh":"食品夹夹面包片放进盘子","en":"Use the food tongs to pick up the bread slice and put it on the plate with the right arm","succ":1,"cat":"tools","trials":["Timed out","Wrong placement","Released early","Wrong placement","Success"],"ok":[false,false,false,false,true],"video":true,"shown":4},"61":{"zh":"袜子放进收纳筐","en":"The right arm places the sock into the storage basket","succ":5,"cat":"nonrigid","trials":["Success","Success","Success","Success","Success"],"ok":[true,true,true,true,true],"video":true,"shown":0},"63":{"zh":"袜子放进抽屉","en":"Put the socks into the open drawer with the right arm","succ":5,"cat":"nonrigid","trials":["Success","Success","Success","Success","Success"],"ok":[true,true,true,true,true],"video":true,"shown":2},"65":{"zh":"毛巾放进敞口收纳筐","en":"Put the towel into the open storage basket with the right arm","succ":5,"cat":"nonrigid","trials":["Success","Success","Success","Success","Success"],"ok":[true,true,true,true,true],"video":true,"shown":0},"95":{"zh":"毛巾盖住碗","en":"Cover the bowl with the towel using the right arm","succ":3,"cat":"nonrigid","trials":["Success","Success","Success","Wrong placement","Wrong placement"],"ok":[true,true,true,false,false],"video":true,"shown":0},"3":{"zh":"毛巾从横杆取下","en":"Pick up the towel from the rod with the right arm","succ":2,"cat":"nonrigid","trials":["Success","Success","Action not completed","Action not completed","Empty grasp"],"ok":[true,true,false,false,false],"video":true,"shown":0},"28":{"zh":"从纸巾袋抽出一张纸巾","en":"Pull out one piece of tissue from the tissue bag with the right arm","succ":2,"cat":"nonrigid","trials":["Success","Empty grasp","Empty grasp","Success","Timed out"],"ok":[true,false,false,true,false],"video":true,"shown":3},"43":{"zh":"用毛巾盖住紫色方块","en":"Cover the purple block with the gray towel using the right arm","succ":1,"cat":"nonrigid","trials":["Timed out","Wrong placement","Success","Wrong placement","Timed out"],"ok":[false,false,true,false,false],"video":true,"shown":2},"96":{"zh":"袜子叠放到袜子上","en":"The right arm stacks the sock on top of a sock","succ":5,"cat":"placement","trials":["Success","Success","Success","Success","Success"],"ok":[true,true,true,true,true],"video":true,"shown":2},"14":{"zh":"叠碗","en":"Stack the bowl on the other bowl with the right arm","succ":3,"cat":"placement","trials":["Success","Wrong placement","Success","Released early","Success"],"ok":[true,false,true,false,true],"video":true,"shown":4},"13":{"zh":"杯垫叠放","en":"Stack the coaster on the other coaster with the right arm","succ":2,"cat":"placement","trials":["Wrong placement","Success","Success","Wrong placement","Wrong placement"],"ok":[false,true,true,false,false],"video":true,"shown":1},"26":{"zh":"扶正椰子水瓶","en":"Straighten the coconut water bottle with the right arm","succ":1,"cat":"placement","trials":["Success","Empty grasp","Gripper pressed object","Timed out","Gripper pressed object"],"ok":[true,false,false,false,false],"video":true,"shown":0},"73":{"zh":"小盘子叠到大盘子上","en":"Stack the small plate onto the large plate with the right arm","succ":1,"cat":"placement","trials":["Wrong placement","Success","Wrong placement","Wrong placement","Wrong placement"],"ok":[false,true,false,false,false],"video":true,"shown":1},"53":{"zh":"笔放进笔筒","en":"The right arm puts the pen into the pen holder","succ":5,"cat":"insertion","trials":["Success","Success","Success","Success","Success"],"ok":[true,true,true,true,true],"video":true,"shown":4},"33":{"zh":"牙刷放进杯子","en":"The right arm puts the toothbrush into the cup","succ":3,"cat":"insertion","trials":["Success","Success","Success","Released early","Wrong placement"],"ok":[true,true,true,false,false],"video":true,"shown":1},"16":{"zh":"夹面包进面包机","en":"Insert the bread into the bread machine with the right arm","succ":2,"cat":"insertion","trials":["Success","Released early","Success","Timed out","Gripper pressed object"],"ok":[true,false,true,false,false],"video":true,"shown":2},"34":{"zh":"花插进花瓶","en":"The right arm inserts the flower into the vase","succ":2,"cat":"insertion","trials":["Success","Wrong placement","Released early","Released early","Success"],"ok":[true,false,false,false,true],"video":true,"shown":4},"22":{"zh":"给垃圾桶盖上盖子","en":"Cover the trash can with its lid with the right arm","succ":5,"cat":"articulated","trials":["Success","Success","Success","Success","Success"],"ok":[true,true,true,true,true],"video":true,"shown":1},"64":{"zh":"拉横把手打开抽屉","en":"Pull open the drawer by its bar handle with the right arm","succ":3,"cat":"articulated","trials":["Gripper pressed object","Success","Gripper pressed object","Success","Success"],"ok":[false,true,false,true,true],"video":true,"shown":1},"21":{"zh":"盖上蓝色盒盖","en":"Closes the light blue box lid with the right arm","succ":2,"cat":"articulated","trials":["Knocked over","Knocked over","Knocked over","Success","Success"],"ok":[false,false,false,true,true],"video":true,"shown":4},"23":{"zh":"合上摊开的书","en":"Close the open book with the right arm","succ":1,"cat":"articulated","trials":["Success","Timed out","Timed out","Timed out","Timed out"],"ok":[true,false,false,false,false],"video":true,"shown":0},"35":{"zh":"打开最上面一层抽屉","en":"Open the top drawer with the right arm","succ":1,"cat":"articulated","trials":["Empty grasp","Timed out","Gripper pressed object","Gripper pressed object","Success"],"ok":[false,false,false,false,true],"video":true,"shown":4},"69":{"zh":"拧开松动的瓶盖","en":"Unscrew the loosened bottle cap with the right arm","succ":1,"cat":"articulated","trials":["Wrong object","Success","Released early","Released early","Empty grasp"],"ok":[false,true,false,false,false],"video":true,"shown":1},"94":{"zh":"用右手拿出篮子里面的苹果","en":"The right arm takes the apple out of the basket","succ":4,"cat":"retrieval","trials":["Success","Empty grasp","Success","Success","Success"],"ok":[true,false,true,true,true],"video":true,"shown":0},"91":{"zh":"拿出纸盒子里面的橙子","en":"The right arm takes the orange out of the paper box","succ":3,"cat":"retrieval","trials":["Success","Success","Success","Empty grasp","Empty grasp"],"ok":[true,true,true,false,false],"video":true,"shown":0},"24":{"zh":"从书架取出中间的书","en":"Take out the middle book from the bookshelf with the right arm","succ":2,"cat":"retrieval","trials":["Success","Success","Timed out","Timed out","Timed out"],"ok":[true,true,false,false,false],"video":true,"shown":0},"1":{"zh":"直立牙膏从杯中抓取","en":"Pick up the toothpaste standing in the cup with the right arm","succ":1,"cat":"retrieval","trials":["Timed out","Timed out","Knocked over","Success","Empty grasp"],"ok":[false,false,false,true,false],"video":true,"shown":3}},"t":{"all":"All","allDesc":"The 66 tasks solved at least once, sorted by success. Click a card to watch one successful trial.","shown":". {n} of them were solved at least once and are listed below.","tasks":"tasks","success":"success","trial":"Trial","trialSuffix":"","novideo":"Video not available for this task.","prev":"Previous","next":"Next","close":"Close","of5":"of 5 trials succeeded","speed":"Video: trial {n}, real time"}}</script>
+<script src="gallery.js?v=12"></script>
+</body>
+</html>

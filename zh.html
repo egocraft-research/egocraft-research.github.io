@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-canvas-width="1440" data-canvas-height="900">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EgoCraft: A Recipe for Turning Human Experience into Robot Skills</title>
+<meta name="description" content="EgoCraft 研究：监督路由、统一动作表征、分阶段人机训练、预训练消融、零样本评测与适配。">
+<style>
+    @font-face {
+      font-family: "Source Han Sans SC VF";
+      src: url("https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/infinite-canvas/fonts/v1/source-han-sans-sc-vf/source-han-sans-sc-vf.otf") format("opentype");
+      font-weight: 300;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Source Han Sans SC VF";
+      src: url("https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/infinite-canvas/fonts/v1/source-han-sans-sc-vf/source-han-sans-sc-vf.otf") format("opentype");
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Source Han Sans SC VF";
+      src: url("https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/infinite-canvas/fonts/v1/source-han-sans-sc-vf/source-han-sans-sc-vf.otf") format("opentype");
+      font-weight: 500;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Source Han Sans SC VF";
+      src: url("https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/infinite-canvas/fonts/v1/source-han-sans-sc-vf/source-han-sans-sc-vf.otf") format("opentype");
+      font-weight: 600;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Source Han Sans SC VF";
+      src: url("https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/infinite-canvas/fonts/v1/source-han-sans-sc-vf/source-han-sans-sc-vf.otf") format("opentype");
+      font-weight: 700;
+      font-style: normal;
+    }
+    :root {
+      --bg: #fdfcff;
+      --text: #12152a;          /* Spark-0 正文 rgb(18,21,42) */
+      --muted: #6a7088;         /* Spark-0 次要 rgb(106,112,136) */
+      --line: #e6e8f1;          /* Spark-0 边框 rgb(230,232,241) */
+      --primary: #4572E7;       /* 参考图主蓝 rgb(69,114,231) */
+      --secondary: #C4B3ED;     /* 参考图浅紫 rgb(196,179,237) */
+      --tint: #e9e1fa;          /* Spark-0 浅紫底 rgb(242,238,255) */
+      --soft: #f5f6fc;          /* Spark-0 浅灰底 rgb(247,248,252) */
+      --dark: #10121c;          /* Spark-0 深色首屏 rgb(16,18,28) */
+      --font: "Source Han Sans SC VF", -apple-system, BlinkMacSystemFont,
+              "PingFang SC", "Microsoft YaHei", sans-serif;
+      --page: 1376px;           /* 实测 .page max-width */
+      --main: 1280px;           /* 实测 main 宽 */
+      --article: 768px;         /* 实测文章列宽 */
+      --toc: 240px;             /* 实测右侧目录宽 */
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { font-family:"Source Han Sans SC VF",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text);
+           font-size:18px; font-weight:300; line-height:32px; -webkit-font-smoothing:antialiased; }
+    a { color:inherit; text-decoration:none; }
+    ul,ol { list-style:none; }
+    .page { max-width:var(--page); margin:0 auto; padding:0 48px; }
+
+    /* ===== 顶部导航：深色首屏上白字，滚过后变白底深字 ===== */
+    header { position:sticky; top:0; z-index:1500;
+             background:#141827; color:#fff; transition:background .25s, color .25s; }
+    header.scrolled { background:rgba(255,255,255,.92); backdrop-filter:blur(8px); color:var(--text); }
+    .nav { display:flex; align-items:center; justify-content:space-between; height:68px; }
+    .nav .logo { font-size:20px; font-weight:700; color:inherit; }
+    .nav ul { display:flex; gap:32px; align-items:center; }
+    .nav ul a { font-size:16px; font-weight:300; color:inherit; }
+    .nav ul a:hover { opacity:.6; }
+    .nav .lang { font-weight:500; }
+
+    /* ===== 首屏：整幅深蓝紫底（Spark-0 式）+ 居中大视频 + 白字标题 ===== */
+    .hero { padding:140px 0 72px; text-align:center; color:#fff;
+            background:radial-gradient(1100px 520px at 85% -10%, rgba(69,114,231,.52), transparent 60%),
+                       radial-gradient(900px 480px at 8% 110%, rgba(196,179,237,.32), transparent 60%),
+                       linear-gradient(180deg,#202b4d 0%,#141827 100%); }
+    .hero .video { max-width:1152px; margin:0 auto; aspect-ratio:auto 8/5; border-radius:16px;
+                   overflow:hidden; background:linear-gradient(135deg,#365aa9 0%,#282342 100%);
+                   border:1px solid rgba(255,255,255,.12);
+                   display:flex; align-items:center; justify-content:center; }
+    .hero .video .placeholder { color:#8b90b6; }
+    .hero h1 { margin-top:56px; font-size:42px; font-weight:700; line-height:1.15; color:#fff; }
+    .hero .subtitle { margin-top:16px; font-size:20px; font-weight:400; color:#9aa0b6; }
+    .hero .meta { margin-top:28px; font-size:14px; color:#9aa0b6; }
+    .hero .meta .team { font-size:20px; font-weight:500; color:#fff; }
+    .hero .contributors { margin-top:14px; font-size:13px; color:#9aa0b6; }
+    .hero .affil { margin-top:10px; font-size:14px; color:#9aa0b6; }
+    .hero .actions { margin-top:22px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+    .hero .btn { display:inline-block; padding:9px 22px; font-size:15px; font-weight:500;
+                 border-radius:999px; border:1px solid rgba(255,255,255,.24); }
+    .hero .btn.primary { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .hero .btn.ghost { background:rgba(255,255,255,.08); color:#fff; }
+    .hero .btn.primary:hover { opacity:.88; }
+    .hero .btn.ghost:hover { background:rgba(255,255,255,.16); }
+    .placeholder { color:#999; font-size:14px; text-align:center; padding:12px; line-height:22px; }
+
+    /* ===== 正文区：文章 768 + 右侧 sticky 目录 240 ===== */
+    .content { max-width:var(--main); margin:64px auto 0; display:grid;
+               grid-template-columns:minmax(0,var(--article)) var(--toc); gap:40px;
+               justify-content:center; align-items:start; }
+    article { min-width:0; }
+    article section { margin-bottom:64px; scroll-margin-top:86px; }
+    article h2 { font-size:26px; font-weight:700; line-height:1.4; margin-bottom:20px; scroll-margin-top:90px;
+                 position:relative; padding-top:16px; }
+    article h2::before { content:""; position:absolute; top:0; left:0; width:28px; height:3px;
+                         border-radius:2px; background:var(--primary); }
+    article h3 { font-size:20px; font-weight:700; line-height:1.4; margin:36px 0 14px; scroll-margin-top:90px; }
+    article h4 { font-size:18px; font-weight:500; line-height:1.4; margin:28px 0 10px; }
+    article p { font-size:18px; font-weight:400; line-height:27px; margin-bottom:20px; }
+    article a { color:var(--primary); }
+    article a:hover { text-decoration:underline; }
+    article .fig { margin:28px 0 8px; border-radius:12px; overflow:hidden; background:var(--soft);
+                   border:1px solid var(--line);
+                   aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; }
+    article .fig.dark { background:linear-gradient(135deg,#232741 0%,var(--dark) 100%); }
+    article .fig.dark .placeholder { color:#8b9096; }
+    article .caption { font-size:12px; line-height:18px; color:var(--muted); margin-bottom:24px; }
+    article .caption .cap-n { color:var(--primary); font-weight:600; }
+    article blockquote { margin:28px 0; padding:16px 20px; border-left:3px solid var(--primary);
+                         background:var(--tint); border-radius:0 10px 10px 0;
+                         font-size:18px; font-weight:400; line-height:27px; color:var(--text); }
+    article table { width:100%; border-collapse:collapse; font-size:15px; margin:28px 0 8px; }
+    article th, article td { border:1px solid var(--line); padding:10px 14px; text-align:left; font-weight:400; }
+    article th { font-weight:600; background:var(--tint); }
+    article .bib { background:#f7f7f7; border-radius:12px; padding:24px;
+                   font-family:monospace;
+                   font-size:14px; line-height:1.6; white-space:pre-wrap; overflow-x:auto; color:#333; }
+    article .refs li { font-size:14px; line-height:22px; color:var(--muted); margin-bottom:12px;
+                       padding-left:28px; position:relative; }
+    article .refs li .n { position:absolute; left:0; }
+
+    /* ===== 能力网格卡片：深色照片质感 + 图内白字（对齐原页） ===== */
+    .capcard { border:1px solid var(--line); border-radius:12px; overflow:hidden; margin:28px 0 8px; }
+    .capcard .head { padding:20px 20px 14px; background:var(--tint); }
+    .capcard .head h5 { font-size:18px; font-weight:600; line-height:26px; }
+    .capcard .head p { font-size:13px; color:var(--muted); margin:4px 0 0; line-height:20px; }
+    .capcard .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:0 12px 12px; }
+    .capcard .tile { position:relative; aspect-ratio:16/8.5; border-radius:8px; overflow:hidden;
+                     background:linear-gradient(135deg,#4572E7 0%,#2F4F9E 100%);
+                     display:flex; align-items:center; justify-content:center; }
+    .capcard .tile:nth-child(3n+2) { background:linear-gradient(135deg,#C4B3ED 0%,#8068B5 100%); }
+    .capcard .tile:nth-child(3n)   { background:linear-gradient(135deg,#6B8FEA 0%,#384C87 100%); }
+    .capcard .tile:nth-child(4n)   { background:linear-gradient(135deg,#A58BD9 0%,#5D468E 100%); }
+    .capcard .tile .label { position:relative; z-index:2; color:#fff; font-size:16px; font-weight:700;
+                            text-align:center; line-height:20px; padding:0 8px; text-shadow:0 1px 4px rgba(0,0,0,.5); }
+    .capcard .tile .ph { position:absolute; inset:0; display:flex; align-items:flex-end; justify-content:center;
+                         color:rgba(255,255,255,.38); font-size:11px; padding-bottom:4px; }
+
+    /* ===== 可动流程组件：机制参照 WALL-OSS flywheel（rAF 状态循环 + class 切换 + CSS 过渡），配色用 Spark-0 ===== */
+    .flow { border:1px solid var(--line); border-radius:12px; background:var(--soft); padding:20px; margin:28px 0 8px; }
+    .flow .bar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
+    .flow .bar h5 { font-size:16px; font-weight:600; }
+    .flow .legend { display:flex; gap:14px; font-size:12px; color:var(--muted); }
+    .flow .legend i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; }
+    .flow .top { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:14px; }
+    .flow .pool { border:1px solid var(--primary); background:var(--tint); border-radius:10px;
+                  padding:10px; text-align:center; font-size:13px; font-weight:500; }
+    .flow .units { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+    .flow .unit { border:1px solid var(--line); border-radius:10px; background:#fff; padding:10px;
+                  text-align:center; transition:border-color .3s, box-shadow .3s, background .3s; }
+    .flow .unit .uid { font-size:11px; color:var(--muted); text-align:left; }
+    .flow .unit svg { width:44px; height:34px; margin:4px auto; display:block; }
+    .flow .unit .st { font-size:12px; font-weight:600; margin-top:2px; }
+    .flow .unit .prog { height:3px; background:var(--line); border-radius:2px; margin-top:8px; overflow:hidden; }
+    .flow .unit .prog i { display:block; height:100%; width:0; background:var(--primary); }
+    .flow .unit.run { border-color:#6f8dea; background:#f2f5ff; } .flow .unit.run .st { color:#365ec4; } .flow .unit.run .prog i { background:#4572E7; }
+    .flow .unit.wait { border-color:#C4B3ED; background:#f8f5ff; } .flow .unit.wait .st { color:#8166bb; }
+    .flow .unit.take { border-color:#8a6bc8; background:#efeaff; } .flow .unit.take .st { color:#7353ad; }
+    .flow .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; align-items:center; }
+    .flow .tab { border:1px solid var(--line); background:#fff; border-radius:8px; padding:7px 12px;
+                 font-size:12px; color:var(--muted); cursor:pointer; transition:all .2s; }
+    .flow .tab.on { border-color:var(--primary); background:var(--tint); color:var(--primary); font-weight:600; }
+    .flow .pause { margin-left:auto; border:1px solid var(--line); background:#fff; border-radius:8px;
+                   padding:7px 12px; font-size:12px; cursor:pointer; }
+    .flow .desc { margin-top:12px; font-size:13px; line-height:20px; color:var(--muted); }
+
+    /* ===== 右侧目录（视觉样式见 experiment-figures.css） ===== */
+    .toc { position:sticky; top:100px; }
+
+    /* ===== 页脚 ===== */
+    footer { border-top:1px solid var(--line); margin-top:80px; padding:40px 0; background:var(--soft); }
+    footer .cols { display:flex; justify-content:space-between; gap:24px; flex-wrap:wrap;
+                   font-size:14px; color:var(--muted); }
+
+    /* ===== 响应式 ===== */
+    @media (max-width:1100px) {
+      .content { grid-template-columns:minmax(0,var(--article)); }
+      .toc { display:none; }
+    }
+    @media (max-width:760px) {
+      .page { padding:0 20px; }
+      .hero h1 { font-size:30px; }
+      .capcard .grid { grid-template-columns:repeat(2,1fr); }
+      .nav ul { gap:16px; }
+      .nav ul li.hide-sm { display:none; }
+    }
+</style>
+<style>#task-radar .metric-panel{display:none}#metric-0:checked~.panel-0,#metric-1:checked~.panel-1{display:block}#task-radar .model-radars>label{margin-right:1em;cursor:pointer}#task-radar .model-radars table{table-layout:auto}#task-radar .model-radars svg{max-width:760px;margin:auto}</style>
+<style>
+#task-radar { --r-muted: #424961; font-weight: 450 }
+#task-radar .model-radars svg text { font-family: system-ui, sans-serif; fill: #22283c; font-weight: 600 }
+#task-radar .model-radars svg .ring-label { fill: #3d425a; paint-order: stroke; stroke: white; stroke-width: 4px; stroke-linejoin: round }
+#task-radar .model-radars label { font-weight: 600; color: #282c42; padding-left: 5px }
+#task-radar .model-radars input { accent-color: #4565bf }
+#task-radar .model-radars th { font-size: 13px; font-weight: 650; color: #30364f }
+#task-radar .model-radars td { font-size: 14px; font-weight: 500; color: #30364f }
+#task-radar .model-radars thead th {
+  background: #e7eaff;
+  color: #343b79;
+  border-color: #c6cbea;
+}
+#task-radar .model-radars tbody td {
+  background: #f4f7ff;
+  border-color: #d8dcef;
+}
+#task-radar .model-radars tbody tr:nth-child(even) td { background: #f5f1fc }
+#task-radar .model-radars tbody tr:last-child td {
+  background: #e8e2f8;
+  color: #403366;
+  font-weight: 650;
+  border-top: 2px solid #ab9cca;
+}
+</style>
+<style>
+#task-radar .metric-panel .r-table-scroll {max-height:none; border:1px solid #c2c7e1; border-radius:10px; overflow:auto}
+#task-radar .metric-panel table {table-layout:fixed; min-width:580px; width:100%; line-height:1.45}
+#task-radar .metric-panel .r-table-scroll th {width:18%}
+#task-radar .metric-panel .r-table-scroll th:first-child {width:34%}
+#task-radar .metric-panel .r-table-scroll th:nth-child(2) {width:12%}
+#task-radar .metric-panel .r-table-scroll :is(th,td) {padding:13px 10px; vertical-align:middle; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums}
+#task-radar .metric-panel .r-table-scroll :is(th,td):first-child {text-align:left; white-space:normal; overflow-wrap:normal; word-break:normal; font-weight:650}
+#task-radar .metric-panel .r-table-scroll th {background:#403d82; color:white; font-size:17px; font-weight:700; position:static}
+#task-radar .metric-panel .r-table-scroll td {font-size:17px}
+#task-radar .metric-panel h4.table-heading {font-size:23px; line-height:1.35; color:#29265f; font-weight:700; margin:22px 0 12px}
+</style><style>#task-radar .radar-replay{display:block;margin:10px 12px 0 auto;padding:6px 13px;border:1px solid #bbb5df;border-radius:6px;background:#f3f0fc;color:#443879;font-weight:600}</style><style>#metric-guide{scroll-margin-top:82px}html:has(#metric-guide:target){scroll-behavior:auto}</style><style>
+#task-radar .radar-controls,#task-radar .model-picker {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#task-radar .radar-controls {margin:14px 0 6px;justify-content:space-between}
+#task-radar .radar-controls .radar-replay {margin:0}
+#task-radar .model-picker button {border:1px solid #c6c4da;background:white;color:var(--accent);border-radius:6px;font-weight:600;padding:5px 10px}
+#task-radar .model-picker button[aria-pressed=true] {background:var(--accent);border-color:var(--accent);color:white}
+</style><style>
+#task-radar .gallery-open {display:inline-block; margin:6px 0 0; padding:8px 15px; border:1px solid #a59bcf; border-radius:7px; background:#f1eefb; color:#49397d; font-weight:600}
+#task-radar .gallery-open:hover {background:#e7e2f8}
+#dataset {scroll-margin-top:85px}
+</style>
+<style>
+    /* ===== Ego article: content-specific components ===== */
+    .hero { padding:76px 0 84px; }
+    .hero .eyebrow { display:inline-flex; align-items:center; gap:8px; margin-bottom:22px; padding:6px 12px;
+                     border:1px solid rgba(255,255,255,.18); border-radius:999px; color:#cbd5f3;
+                     font-size:12px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; }
+    .hero .eyebrow::before { content:""; width:7px; height:7px; border-radius:50%; background:#9eb8ff; }
+    .hero h1 { max-width:960px; margin:0 auto; font-size:52px; line-height:1.12; letter-spacing:-.035em; }
+    .hero .subtitle { max-width:760px; margin:20px auto 0; color:#b9c1d8; line-height:1.6; }
+    .hero .meta { color:#aeb7d0; }
+    .hero .meta .team { font-size:16px; }
+    .hero .actions { margin-top:28px; }
+    .hero .btn { transition:transform .2s, background .2s, opacity .2s; }
+    .hero .btn:hover { transform:translateY(-1px); }
+    .hero-visual { max-width:1050px; margin:48px auto 0; padding:12px; border:1px solid rgba(255,255,255,.12);
+                   border-radius:20px; background:rgba(255,255,255,.055); box-shadow:0 28px 70px rgba(0,0,0,.2); }
+    .hero-stats { display:grid; grid-auto-columns:minmax(0,1fr); grid-auto-flow:column; overflow:hidden; border-radius:12px;
+                  background:linear-gradient(135deg,rgba(69,114,231,.22),rgba(196,179,237,.09)); }
+    .hero-stat { padding:28px 20px; border-right:1px solid rgba(255,255,255,.1); color:inherit; transition:background .2s; }
+    .hero-stat:hover { background:rgba(255,255,255,.045); }
+    .hero-stat:last-child { border-right:0; }
+    .hero-stat strong { display:block; color:#fff; font-size:clamp(24px,2.4vw,34px); line-height:1.1; font-weight:650; white-space:nowrap; }
+    .hero-stat span { display:block; margin-top:9px; color:#b9c1d8; font-size:13px; line-height:1.5; }
+    #task-radar .r-card { overflow:hidden; border:1px solid var(--line); border-radius:14px; background:#fff;
+                          box-shadow:0 10px 30px rgba(32,42,80,.04); }
+    #task-radar .r-head { padding:22px 24px 14px; border-bottom:1px solid var(--line); background:var(--soft); }
+    #task-radar .r-head h4 { margin:0 0 8px; font-size:20px; }
+    #task-radar .r-head p { margin:0; font-size:13px; line-height:1.7; }
+    #task-radar svg { display:block; width:100%; height:auto; }
+    .research-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:28px 0; }
+    .research-card { padding:22px; border:1px solid var(--line); border-radius:14px; background:#fff;
+                     box-shadow:0 8px 26px rgba(32,42,80,.035); }
+    .research-card .num { display:block; color:var(--primary); font-size:12px; font-weight:700; letter-spacing:.12em; }
+    .research-card h3 { margin:10px 0 10px; font-size:18px; }
+    .research-card p { margin:0; color:var(--muted); font-size:14px; line-height:1.7; }
+    .metric-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:26px 0; }
+    .metric-card { padding:20px; border:1px solid var(--line); border-radius:12px; background:var(--soft); }
+    .metric-card strong { display:block; font-size:28px; line-height:1.2; color:#293b72; }
+    .metric-card span { display:block; margin-top:7px; color:var(--muted); font-size:12px; line-height:1.5; }
+    /* ===== 数据表：学术三线表（去外框与斑马纹，粗细规则线 + 大留白） ===== */
+    .table-scroll, .position-table { margin:30px 0 12px; overflow-x:auto; }
+    .table-scroll table, .position-table table { margin:0; min-width:600px; width:100%; border-collapse:collapse;
+      border-top:2px solid #403d82; border-bottom:2px solid #403d82;
+      font-size:14.5px; font-variant-numeric:tabular-nums; }
+    .position-table table { min-width:480px; }
+    .table-scroll caption, .position-table caption { caption-side:top; text-align:left; padding:0 2px 14px;
+      font-size:13.5px; line-height:1.6; color:var(--muted); }
+    .table-scroll caption strong, .position-table caption strong { color:#2a3040; font-weight:650; margin-right:.5em; }
+    .table-scroll th, .table-scroll td, .position-table th, .position-table td { border:0; padding:12px 18px 12px 0; text-align:left; }
+    .table-scroll th:last-child, .table-scroll td:last-child,
+    .position-table th:last-child, .position-table td:last-child { padding-right:2px; }
+    .table-scroll th, .position-table th { background:transparent; font-size:12.5px; font-weight:600;
+      letter-spacing:.03em; color:var(--muted); }
+    .table-scroll thead tr:last-child th, .position-table thead tr:last-child th { border-bottom:1px solid #c2c7e1; }
+    .table-scroll thead tr:first-child th[colspan] { border-bottom:1px solid #e3e7f0; }
+    .table-scroll td, .position-table td { line-height:1.5; color:#23273b; }
+    #table-2 :is(th,td):not(:first-child), #table-3 :is(th,td):not(:first-child),
+    #table-4 :is(th,td):not(:first-child), #table-3a :is(th,td):not(:first-child),
+    #table-5 :is(th,td):not(:first-child) { text-align:right; }
+    #table-3 thead tr:first-child th[colspan], #table-5 thead tr:first-child th[colspan] { text-align:center; }
+    .table-scroll .task-id { margin-left:7px; font-size:11px; color:#9aa0b4; font-variant-numeric:tabular-nums; }
+    .table-scroll td.na { color:#c3c9d8; }
+    .table-scroll td.pair-high { color:#2f4fd0; font-weight:600; }
+    .table-scroll tr.row-best td { background:#f3f6ff; }
+    .table-scroll tr.row-best td:first-child { box-shadow:inset 2.5px 0 0 var(--primary); }
+    .table-scroll tbody tr:hover td, .position-table tbody tr:hover td { background:#fafbfe; }
+    .table-scroll tbody tr.row-best:hover td { background:#edf3ff; }
+    .status { display:inline-block; padding:3px 9px; border-radius:999px; background:#eeeff5; color:#656b7d;
+              font-size:11px; font-weight:600; white-space:nowrap; }
+    .status.done { background:#e8f5ef; color:#237456; }
+    .status.progress { background:#eaf0ff; color:#365ec4; }
+    .status.pending { background:#f2eff9; color:#76658e; }
+    .note { margin:24px 0; padding:18px 20px; border:1px solid #dfe4f4; border-radius:12px; background:#f6f8ff; }
+    .note p { margin:0; color:#4d5877; font-size:14px; line-height:1.75; }
+    .note strong { color:#293b72; }
+    .paper-figure { margin:28px 0 8px; overflow:hidden; border:1px solid var(--line); border-radius:14px; background:#fff;
+                    box-shadow:0 10px 30px rgba(32,42,80,.04); }
+    .paper-figure a { display:block; }
+    .paper-figure img { display:block; width:100%; height:auto; }
+    .paper-figure:hover { border-color:#c4cdef; }
+    .method-strip { display:grid; grid-template-columns:repeat(3,1fr); gap:0; margin:26px 0; overflow:hidden;
+                    border:1px solid var(--line); border-radius:12px; background:#fff; }
+    .method-strip > div { padding:18px; border-right:1px solid var(--line); }
+    .method-strip > div:last-child { border-right:0; }
+    .method-strip strong { display:block; color:#543b87; font-size:15px; font-weight:700; }
+    .method-strip span { display:block; margin-top:6px; color:var(--muted); font-size:12px; line-height:1.6; }
+    article .refs a { overflow-wrap:anywhere; }
+    .category-list { display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 28px; }
+    .category-list span { padding:7px 11px; border:1px solid var(--line); border-radius:8px; background:#fff;
+                          color:#545d76; font-size:12px; line-height:1.4; }
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:24px 0; }
+    .two-col > div { padding:20px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+    .two-col h4 { margin:0 0 8px; }
+    .two-col p { margin:0; color:var(--muted); font-size:14px; line-height:1.7; }
+    .task-list { margin:20px 0 26px; padding-left:22px; list-style:disc; }
+    .task-list li { margin:8px 0; padding-left:4px; color:var(--muted); font-size:15px; line-height:1.7; }
+    article h2 { scroll-margin-top:86px; }
+    article h3 { scroll-margin-top:86px; }
+    .toc { top:92px; }
+    footer .source-note { max-width:720px; line-height:1.7; }
+    @media (max-width:900px) {
+      .hero h1 { font-size:42px; }
+      .research-grid { grid-template-columns:1fr; }
+      .method-strip { grid-template-columns:1fr; }
+      .method-strip > div { border-right:0; border-bottom:1px solid var(--line); }
+      .method-strip > div:last-child { border-bottom:0; }
+      .metric-grid { grid-template-columns:repeat(2,1fr); }
+    }
+    @media (max-width:760px) {
+      .hero { padding:56px 0 62px; }
+      .hero h1 { font-size:34px; }
+      .hero .subtitle { font-size:17px; }
+      .hero-stats { grid-auto-flow:row; grid-template-columns:1fr; }
+      .hero-stat { padding:22px 10px; }
+      .hero-stat strong { font-size:20px; }
+      .hero-stat { border-right:0; }
+      .hero-stat:not(:last-child) { border-bottom:1px solid rgba(255,255,255,.1); }
+      .two-col { grid-template-columns:1fr; }
+      .content { margin-top:44px; }
+      article section { margin-bottom:52px; }
+      .nav .logo { font-size:17px; }
+      .nav ul { gap:12px; }
+      .nav ul a { font-size:13px; }
+    }
+    @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+</style><style>
+#training-stages{scroll-margin-top:82px}
+.stage-chart{margin:16px 0 28px;border-block:1px solid #d9dbe6;padding:14px 0;color:#25293f}
+.stage-chart input{position:relative;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}.stage-chart input,.stage-chart label{grid-row:1}.stage-chart :is(#stage-0,[for=stage-0]){grid-column:1}.stage-chart :is(#stage-2,[for=stage-2]){grid-column:2}
+.stage-chart{display:grid;grid-template-columns:repeat(2,max-content) minmax(0,1fr);gap:4px;position:relative}
+.stage-chart label{font:inherit;text-align:center;font-size:15px;font-weight:550;border:1px solid #d7d9e2;border-radius:20px;padding:5px 12px;line-height:1.35;cursor:pointer}
+.stage-chart input:checked+label{background:#513a86;color:white;border-color:#513a86}
+.stage-chart input:focus-visible+label{outline:2px solid #513a86;outline-offset:2px}
+.stage-chart input:hover+label{box-shadow:0 0 0 1px #866ebb}.stage-view{grid-column:1/-1;display:none;margin-top:10px;border-top:1px solid #dddfe9;padding:8px 4px 4px}.stage-view .stage-intro{font-size:15px;line-height:1.65;color:#34394e;margin:12px 0}
+#stage-0:checked~.view-0,#stage-2:checked~.view-2{display:block}
+.stage-flow{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr);align-items:center;margin:20px 0}
+.stage-node{padding:14px 10px;text-align:center;border:1px solid #b9cddd;border-radius:6px;background:#f2f7fb;line-height:1.4;font-size:15px;font-weight:550}
+.stage-node:nth-child(3){background:#f3eff9;border-color:#cabbdc}
+.stage-node:last-child{background:#fbf3e9;border-color:#dcc4aa}
+.stage-node small{display:block;font-size:12px;font-weight:450;color:#57596b;margin-top:6px}
+.stage-arrow{text-align:center;color:#76798a}
+.stage-view .stage-note{font-size:14px;line-height:1.55;color:#505569;margin:10px 0}
+.stage-bars{display:flex;height:10px;overflow:hidden;border-radius:2px}.stage-bars i{background:#677ca0}.stage-bars i:nth-child(2){background:#a08ac0}.stage-bars i:nth-child(3){background:#ca9e68}
+.stage-ratios{display:flex;gap:12px}.stage-ratios>div{flex:1;font-size:13px;text-align:center}.stage-ratios .stage-bars{margin-top:4px}
+@media(max-width:600px){.stage-flow{grid-template-columns:1fr;margin:12px 0}.stage-arrow{transform:rotate(90deg)}.stage-node{padding:8px}.stage-chart label{font-size:13px}}
+</style><link rel="stylesheet" href="result-bars.css?v=vertical-1">
+<style>
+.vqa-types{margin:20px 0 26px;border-top:1px solid #dadce7}
+.vqa-types>div{display:grid;grid-template-columns:minmax(105px,25%) 1fr;gap:16px;padding:12px 0;border-bottom:1px solid #e2e4ec;align-items:baseline}
+.vqa-types dt{font-weight:600;color:#514678}.vqa-types dd{margin:0;color:#3b4054}
+</style><style>
+/* ===== Hero: quiet light canvas, restrained blue/purple accents ===== */
+header {background:rgba(253,252,255,.86); backdrop-filter:blur(10px); color:var(--text); border-bottom:1px solid var(--line)}
+header::before {content:""; position:absolute; top:0; left:0; right:0; height:2px;
+                background:linear-gradient(90deg,#4572E7 0%, #8659ab 100%)}
+header.scrolled {background:rgba(253,252,255,.94); color:var(--text)}
+.nav .logo::before {content:""; display:inline-block; width:9px; height:9px; border-radius:3px;
+                    margin-right:9px; background:linear-gradient(135deg,#4572E7,#8659ab)}
+header, header.scrolled {background:rgba(251,251,253,.72); -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px); border-bottom-color:rgba(18,21,42,.08)}
+header.scrolled {box-shadow:0 6px 20px rgba(18,21,42,.05)}
+.nav {height:60px; gap:26px; justify-content:flex-start}
+.nav .logo {font-size:19px; letter-spacing:-.01em; flex-shrink:0; margin-right:auto}
+.nav ul {gap:26px; min-width:0}
+.nav ul a {position:relative; display:block; padding:6px 0; white-space:nowrap; font-size:15px; font-weight:500; color:#4a5068; transition:color .15s}
+.nav ul a:hover, .nav ul a[aria-current] {color:var(--primary); opacity:1}
+.nav ul a[aria-current]::after {content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; border-radius:2px; background:var(--primary)}
+.nav-actions {display:flex; align-items:center; gap:10px; flex-shrink:0; padding-left:18px; border-left:1px solid rgba(18,21,42,.1)}
+.nav-actions a {white-space:nowrap; border-radius:980px; padding:5px 14px; font-size:13px; font-weight:500; line-height:1.35; letter-spacing:-.005em;
+                -webkit-backdrop-filter:saturate(180%) blur(14px); backdrop-filter:saturate(180%) blur(14px);
+                transition:background .2s, box-shadow .2s, color .2s, transform .2s}
+.nav-actions a:active {transform:scale(.97)}
+.nav-actions .nav-cta {color:#fff; background:linear-gradient(180deg,rgba(94,132,240,.92),rgba(62,102,226,.92));
+                       box-shadow:inset 0 1px 0 rgba(255,255,255,.38), inset 0 -1px 0 rgba(20,40,130,.18), 0 0 0 .5px rgba(30,60,170,.35), 0 4px 14px rgba(69,114,231,.28)}
+.nav-actions .nav-cta:hover, .nav-actions .nav-cta[aria-current] {background:linear-gradient(180deg,rgba(108,145,246,.95),rgba(72,112,234,.95));
+                       box-shadow:inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(20,40,130,.18), 0 0 0 .5px rgba(30,60,170,.35), 0 6px 18px rgba(69,114,231,.34)}
+.nav-actions .nav-lang {color:#1d1d1f; background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.48));
+                        box-shadow:inset 0 1px 0 rgba(255,255,255,.95), 0 0 0 .5px rgba(18,21,42,.14), 0 2px 8px rgba(18,21,42,.07)}
+.nav-actions .nav-lang:hover {color:var(--primary); background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.7));
+                        box-shadow:inset 0 1px 0 #fff, 0 0 0 .5px rgba(69,114,231,.35), 0 4px 12px rgba(18,21,42,.09)}
+@media (max-width:1100px) { .nav ul li.hide-sm {display:none} }
+@media (max-width:760px) {
+  .nav {height:auto; flex-wrap:wrap; row-gap:0; padding-top:10px}
+  .nav .logo {font-size:17px}
+  .nav-actions {order:1; gap:10px; padding-left:0; border-left:0}
+  .nav ul {order:2; flex-basis:100%; gap:20px; overflow-x:auto; scrollbar-width:none; margin:2px -20px 0; padding:0 20px 4px}
+  .nav ul::-webkit-scrollbar {display:none}
+  .nav ul li.hide-sm {display:list-item}
+  .nav ul a {font-size:14px}
+  .nav-actions a {padding:4px 12px}
+  article section, article h2, article h3 {scroll-margin-top:108px}
+}
+.hero {padding:88px 0 78px; color:var(--text); border-bottom:1px solid var(--line);
+       background:radial-gradient(840px 300px at 50% -140px, rgba(69,114,231,.09), transparent 66%),
+                  radial-gradient(620px 260px at 90% -80px, rgba(134,89,171,.07), transparent 60%),
+                  linear-gradient(180deg,#fafbff 0%, #fdfcff 72%)}
+.hero .video {max-width:1024px; margin:0 auto 56px; border:1px solid var(--line); border-radius:14px; background:#0b0d14; box-shadow:none; display:block}
+.hero h1 {max-width:880px; margin:0 auto; font-size:clamp(28px,3.6vw,44px); font-weight:600; line-height:1.16; letter-spacing:-.02em; color:#12152a}
+.hero h1 .brand-mark {background:linear-gradient(94deg,#3f6fe6 0%, #8659ab 100%);
+                      -webkit-background-clip:text; background-clip:text; color:transparent}
+.project-credits {max-width:52rem; margin:2rem auto 0; scroll-margin-top:6rem; text-align:center}
+.credits-line {display:flex; flex-direction:column; align-items:center; gap:.35rem; margin:.9rem 0}
+.credits-role {font-size:.74rem; font-weight:600; letter-spacing:.12em; color:#8a90a6}
+.credits-names {color:#1c2138; font-size:1rem; line-height:1.6; font-weight:450}
+.credits-names sup {font-size:.68em; margin-left:.12em}
+.credit-person {display:inline-block; white-space:nowrap}
+.credits-affiliations {display:flex; flex-wrap:wrap; justify-content:center; gap:.25rem 1rem; margin:1rem auto 0; color:#6c738a; font-size:.76rem; line-height:1.6}
+.credits-affiliations span {white-space:nowrap}
+.credits-affiliations sup {font-size:.8em}
+.credits-notes {margin:.65rem 0 0}
+.credits-notes small {color:#9aa0b4; font-size:.72rem; letter-spacing:.02em}
+.hero .institutions {display:flex; flex-wrap:nowrap; align-items:center; justify-content:center; gap:clamp(6px,2.2vw,28px); margin:1.9rem auto 0; scroll-margin-top:6rem}
+.hero .institutions img {display:block; flex:0 1 auto; min-width:0; height:42px; max-width:18%; width:auto; object-fit:contain; opacity:.92}
+.hero .institutions img[src$="sjtu-bilingual.png"] {height:56px}
+.hero .resource-marks {gap:10px; margin-top:1.9rem}
+.resource-marks :is(span, a) {display:inline-flex; text-decoration:none; align-items:center; gap:7px; padding:5px 14px; border:1px solid #d9dce8; border-radius:20px; color:#3a415a; background:#fff; font-size:13px; font-weight:500; transition:border-color .2s, color .2s}
+.resource-marks :is(span, a):hover {border-color:#b9c4ea; color:#2f4fd0}
+.resource-marks i {font:normal 14px/1 system-ui; color:#6a7088}
+@media(max-width:620px) {
+  .hero {padding:56px 0 60px}
+  .hero .video {margin-bottom:40px}
+  .hero .institutions {gap:6px}
+  .hero .institutions img {height:30px; max-width:18%}
+  .hero .institutions img[src$="sjtu-bilingual.png"] {height:42px}
+}
+</style>
+<style>
+.toc ul {list-style:none; padding:0; margin:0}
+/* Stable rail: fixed height with internal scroll; only top level visible until active */
+.toc nav {max-height:calc(100vh - 150px); overflow-y:auto; overscroll-behavior:contain;
+          scrollbar-width:thin; scrollbar-color:#d4d7e2 transparent}
+.toc nav li > ul {display:none}
+.toc nav li.is-open > ul {display:block}
+.toc nav li:has(> ul) > a {cursor:pointer}
+.toc a {display:block}
+#contents {scroll-margin-top:6rem}
+@media (max-width:1100px) {
+  .content > .toc {display:block; position:static; grid-row:1; margin-bottom:1rem}
+  .toc nav {max-height:none}
+}
+</style>
+<link rel="stylesheet" href="experiment-figures.css?v=20">
+<style>
+.metric-example { margin:1rem 0; }
+
+.metric-example .trial-example { max-width:34rem; }
+.trial-example, .trial-pair figure { margin: 1rem 0; min-width: 0; }
+.trial-example img, .trial-pair video { display: block; width: 100%; height: auto; }
+.trial-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 600px) { .trial-pair { grid-template-columns: 1fr; gap: 0; } }
+</style>
+<link rel="stylesheet" href="sample-results.css?v=2">
+<link rel="stylesheet" href="paper-charts.css?v=69">
+<link rel="stylesheet" href="site-ux.css?v=3">
+<link rel="stylesheet" href="hero-ego.css?v=7">
+</head>
+<body>
+<header><div class="page nav">
+  <a class="logo" href="#hero"><span>EgoCraft</span></a>
+  <ul><li class="hide-sm"><a href="#abstract">概览</a></li><li><a href="#data-engine">数据</a></li><li><a href="#model">模型</a></li><li><a href="#capabilities">零样本</a></li><li><a href="#posttrain-eval">后训练</a></li><li><a href="#ablations">消融</a></li><li class="hide-sm"><a href="#bibtex">引用</a></li></ul>
+  <div class="nav-actions"><a class="nav-cta" href="tasks-zh.html">任务库</a><a class="nav-lang" lang="en" href="index.html">EN</a></div>
+</div></header>
+
+<!-- ===== Ego research overview ===== -->
+<section class="hero hero-ego" id="hero">
+  <div class="ego-wall" aria-hidden="true"><div class="ego-wall-inner">
+    <div class="ego-row" data-dir="l" style="--dur:150s"><div class="ego-track"><video src="media/hero-ego/row0.mp4" poster="media/hero-ego/row0.jpg" muted autoplay loop playsinline preload="auto"></video><video src="media/hero-ego/row0.mp4" poster="media/hero-ego/row0.jpg" muted autoplay loop playsinline preload="auto"></video></div></div>
+    <div class="ego-row" data-dir="r" style="--dur:190s"><div class="ego-track"><video src="media/hero-ego/row1.mp4" poster="media/hero-ego/row1.jpg" muted autoplay loop playsinline preload="auto"></video><video src="media/hero-ego/row1.mp4" poster="media/hero-ego/row1.jpg" muted autoplay loop playsinline preload="auto"></video></div></div>
+    <div class="ego-row" data-dir="l" style="--dur:130s"><div class="ego-track"><video src="media/hero-ego/row2.mp4" poster="media/hero-ego/row2.jpg" muted autoplay loop playsinline preload="auto"></video><video src="media/hero-ego/row2.mp4" poster="media/hero-ego/row2.jpg" muted autoplay loop playsinline preload="auto"></video></div></div>
+    <div class="ego-row" data-dir="r" style="--dur:170s"><div class="ego-track"><video src="media/hero-ego/row3.mp4" poster="media/hero-ego/row3.jpg" muted autoplay loop playsinline preload="auto"></video><video src="media/hero-ego/row3.mp4" poster="media/hero-ego/row3.jpg" muted autoplay loop playsinline preload="auto"></video></div></div>
+    <div class="ego-row" data-dir="l" style="--dur:160s"><div class="ego-track"><video src="media/hero-ego/row4.mp4" poster="media/hero-ego/row4.jpg" muted autoplay loop playsinline preload="auto"></video><video src="media/hero-ego/row4.mp4" poster="media/hero-ego/row4.jpg" muted autoplay loop playsinline preload="auto"></video></div></div>
+    <div class="ego-row" data-dir="r" style="--dur:180s"><div class="ego-track"><video src="media/hero-ego/row5.mp4" poster="media/hero-ego/row5.jpg" muted autoplay loop playsinline preload="auto"></video><video src="media/hero-ego/row5.mp4" poster="media/hero-ego/row5.jpg" muted autoplay loop playsinline preload="auto"></video></div></div>
+  </div></div>
+  <div class="ego-mask" aria-hidden="true"></div>
+  <div class="ego-glow" aria-hidden="true"></div>
+<div class="page hero-content">
+  <h1><span class="brand-mark">EgoCraft</span><span class="brand-colon">: </span>A Recipe for Turning Human Experience into Robot Skills</h1>
+  <div class="project-credits" id="contributors">
+    <p class="credits-line"><span class="credits-role">核心贡献者</span>
+      <span class="credits-names"><span class="credit-person">Yan Huang<sup title="智元, 清华大学">1,2</sup></span>, <span class="credit-person">Linqing Zhong<sup title="智元, 北京航空航天大学">1,3</sup></span>, <span class="credit-person">Yang Zhao<sup title="智元, 上海交通大学">1,4</sup></span>, <span class="credit-person">Yingqiao Wang<sup title="智元, 上海交通大学">1,4</sup></span>, <span class="credit-person">Xinyue Zhang<sup title="智元, 清华大学">1,2</sup></span>, <span class="credit-person">Yuan Xu<sup title="智元, 中国科学院">1,5</sup></span>, <span class="credit-person">Ziyu Xiong<sup title="智元">1</sup><sup title="项目负责人">†</sup></span></span></p>
+    <p class="credits-line"><span class="credits-role">贡献者</span>
+      <span class="credits-names"><span class="credit-person">Renxue Wan<sup title="智元">1</sup></span>, <span class="credit-person">Aogelijiang Niyazi<sup title="觅蜂科技">6</sup></span>, <span class="credit-person">Dan Liu<sup title="觅蜂科技">6</sup></span>, <span class="credit-person">Daizhen Lyu<sup title="智元">1</sup></span>, <span class="credit-person">Lianjin Ye<sup title="觅蜂科技">6</sup></span>, <span class="credit-person">Zhiwen Hou<sup title="觅蜂科技">6</sup></span>, <span class="credit-person">Bowen Jiang<sup title="觅蜂科技">6</sup></span>, <span class="credit-person">Kunyu Yu<sup title="觅蜂科技">6</sup></span>, <span class="credit-person">Guanghui Ren<sup title="智元">1</sup></span>, <span class="credit-person">Jing Wu<sup title="智元">1</sup></span>, <span class="credit-person">Wenbo Ding<sup title="清华大学">2</sup></span>, <span class="credit-person">Maoqing Yao<sup title="智元, 觅蜂科技">1,6</sup><sup title="通讯作者">*</sup></span></span></p>
+    <div class="credits-affiliations" aria-label="所属机构">
+      <span><sup>1</sup> 智元</span>
+      <span><sup>2</sup> 清华大学</span>
+      <span><sup>3</sup> 北京航空航天大学</span>
+      <span><sup>4</sup> 上海交通大学</span>
+      <span><sup>5</sup> 中国科学院</span>
+      <span><sup>6</sup> 觅蜂科技</span>
+    </div>
+    <p class="credits-notes"><small>† 项目负责人&emsp;* 通讯作者</small></p>
+  </div>
+  <div class="institutions" id="institutions">
+    <img src="media/institutions/agibot.png" alt="智元">
+    <img src="media/institutions/tsinghua-purple.png" alt="清华大学">
+    <img src="media/institutions/beihang-blue.png" alt="北京航空航天大学">
+    <img src="media/institutions/sjtu-bilingual.png" alt="上海交通大学">
+    <img src="media/institutions/cas.png" alt="中国科学院">
+    <img src="media/institutions/maniformer-transparent.svg" alt="觅蜂科技 Maniformer">
+  </div>
+  <div class="actions resource-marks">
+    <a href="https://github.com/AgibotTech/EgoCraft" target="_blank" rel="noopener"><i aria-hidden="true">&lt;/&gt;</i>GitHub</a>
+    <span class="soon" aria-disabled="true" title="即将上线"><i aria-hidden="true">▤</i>Paper<em>即将上线</em></span>
+    <a href="https://huggingface.co/agibot-world/EgoCraft" target="_blank" rel="noopener"><img src="media/huggingface.svg" width="17" height="16" alt="">Hugging Face</a>
+  </div>
+</div></section>
+
+<!-- ===== 正文：文章列 + 右侧 sticky 目录 ===== -->
+<div class="page">
+<div class="content">
+<article>
+<section id="abstract"><span id="s1"></span>
+<h2 id="abstract-title">概览</h2>
+<p class="lead">EgoCraft 把第一视角人类视频变成机器人技能。一个策略在 <strong>10 万+ 小时</strong>人类与机器人轨迹和 <strong>33M+</strong> 条问答上联合预训练；人和机器人的运动共享同一个动作空间，每段数据只监督它能可靠承载的部分：动作、未来视觉预测或具身问答。</p>
+<a class="paper-img pc-reveal" href="figures/paper-teaser.webp?v=69" target="_blank" rel="noopener"><img src="figures/paper-teaser.webp?v=69" alt="EgoCraft 总览：预训练数据、混合监督、数据扩展与性能" width="2600" height="953" loading="lazy"></a>
+<div class="caption"><b>EgoCraft 把异构的人类与机器人经验转化为可迁移的机器人技能。</b>左：预训练数据来自四类来源的人类与机器人轨迹及具身问答数据。中：按监督可靠性路由，每段数据只用于它能可靠监督的目标。右：在少样本适配、20 自由度灵巧操作和长程执行上，预训练带来相对 π0.5 的一致提升。</div>
+</section>
+<section id="data-engine"><span id="s2"></span><span id="method"></span>
+<h2 id="data-engine-title">数据引擎</h2>
+<section id="data-sources-sec">
+<h3 id="data-sources">数据从哪里来</h3>
+<a class="paper-img pc-reveal" href="figures/paper-data-overview.webp?v=69" target="_blank" rel="noopener"><img src="figures/paper-data-overview.webp?v=69" alt="EgoCraft 预训练数据总览" width="2665" height="1309" loading="lazy"></a>
+<div class="caption"><b>EgoCraft 预训练数据由四类互补来源组成，共 10 万+ 小时轨迹和 3318 万条具身问答。</b>上：各来源的总体规模。下：人类第一视角示范按相机视角的技能分布、代表性场景与任务，以及六个开源与仿真数据集的录制时长。</div>
+</section>
+
+<section id="unified-repr">
+<h3 id="unified-repr-title"><span id="unified-action"></span>人和机器人共用一个动作空间</h3>
+<p>动作被表示为每只手腕在接下来 1 秒内相对当前位置的运动，坐标系取当前时刻的头部相机。在这个坐标系里，人和机器人的差异主要在于手<em>在哪里</em>，而不是手<em>怎么动</em>，相对动作恰好去掉了这个偏移。</p>
+<div class="pc-box pc-cov" data-cycle="5200">
+<div class="pc-seg"><button type="button" data-go="0">手在哪里</button><button type="button" data-go="1">1 秒内手怎么动</button></div>
+<div class="pc-legend cov-legend"><span class="pc-key" style="--c:#7E9BEA"><i class="sq"></i>人类 ego，最密集 50%</span><span class="pc-key" style="--c:#C6D3F6"><i class="sq"></i>人类 ego，最密集 90%</span><span class="pc-key dot" style="--c:#12152A"><i class="line"></i>G02 机器人，50%</span><span class="pc-key dash" style="--c:#12152A"><i class="line"></i>G02 机器人，90%</span></div>
+<div class="pc-stage">
+<img class="pos" data-view="0" src="figures/paper-coverage-position.webp" alt="人类 ego 与 G02 机器人数据的手腕绝对位置" width="1703" height="711" loading="lazy">
+<img class="mot" data-view="1" src="figures/paper-coverage-motion.webp" alt="人类 ego 与 G02 机器人数据的 1 秒手腕位移" width="1481" height="711" loading="lazy">
+</div>
+<div class="pc-stage">
+<div class="pc-take" data-view="0">在<b>绝对位置</b>上两者明显不同：人类手腕比 G02 末端更高、更靠近身体中线。</div>
+<div class="pc-take" data-view="1">而 <b>1 秒内的运动</b>高度重合，并覆盖了机器人的大部分运动范围。两者的差距只是手放在哪里的静态偏移，相对动作正好把它去掉。</div>
+</div>
+</div>
+<div class="caption">头部坐标系下的人类（L1–L2）与 G02 手腕运动。色块为人类数据最密集的 50% 与 90% 区域，线条为机器人数据的对应区域。</div>
+<p>52 维动作向量的每个通道都有固定的物理含义，每种本体只填自己拥有的通道。选一种看看：</p>
+<div class="pc-box pc-channels"><script type="application/json">{"sides": ["左", "右"], "groups": [["Δ 位置", 3], ["Δ 旋转", 3], ["末端执行器指令（20 维）", 20]], "embodiments": {"human": {"color": "#8659AB", "fill": [3, 3, 0], "note": "<b>人类 ego</b>：52 维中只填 {n} 维，即双腕位姿。第一视角视频中的手指跟踪噪声太大，腕部级监督迁移效果更好。"}, "gripper": {"color": "#4572E7", "fill": [3, 3, 1], "note": "<b>SP-90D 平行夹爪</b>：52 维中填 {n} 维，即腕部位姿加每侧 1 个开合宽度通道。"}, "wuji": {"color": "#2E9C95", "fill": [3, 3, 20], "note": "<b>WUJI 灵巧手</b>：全部 {n} 维，即腕部位姿加每侧 20 个手指关节角。"}}}</script>
+<div class="pc-seg"><button type="button" data-emb="human">人类 ego</button><button type="button" data-emb="gripper">SP-90D 夹爪</button><button type="button" data-emb="wuji">WUJI 灵巧手</button></div>
+<div class="ch-grid"></div>
+<div class="ch-out" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="data-pipeline">
+<h3 id="data-pipeline-title"><span id="supervision-assignment"></span>按重定向到机器人的精度，给每段录像分级</h3>
+<p>人类运动标签来自手部跟踪，不一定能被机器人复现。所以每条录像都用全身逆运动学重定向到 G02，并按机器人可达位姿与人类位姿的偏差分级。</p>
+<div class="pc-box pc-g2" data-cycle="7000">
+<script type="application/json">{"fps":30,"clean":[0.0,0.0,0.2,0.6,1.0,1.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,1.2,4.0,7.0,8.6,7.3,2.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"noisy":[20.3,20.3,34.4,34.4,71.0,71.0,38.3,38.3,52.7,52.7,47.4,47.4,61.4,61.4,63.8,63.8,42.6,42.6,56.8,56.8,115.3,115.3,76.3,76.3,69.4,69.4,64.4,64.4,73.8,73.8,64.9,64.9,63.8,63.8,65.1,65.1,42.7,42.7,79.6,79.6,21.4,21.4,20.5,20.5,80.3,80.3,83.1,83.1,72.7,72.7,99.7,99.7,90.5,90.5,100.6,100.6,47.2,47.2,76.7,76.7,86.7,86.7,88.9,88.9,34.1,34.1,32.8,32.8,39.3,39.3,58.7,58.7,31.3,31.3,72.7,72.7,46.9,46.9,73.7,73.7,54.0,54.0,301.3,301.3,281.7,281.7,266.3,266.3,229.1,229.1,189.1,189.1,140.9,140.9,132.3,132.3,107.5,107.5,115.9,115.9,111.2,111.2,254.1,254.1,284.3,284.3,257.9,257.9,264.8,264.8,239.0,239.0,246.1,246.1,195.2,195.2,175.2,175.2,163.3,163.3,157.7,157.7,141.6,141.6,76.6,76.6,84.2,84.2,66.5,66.5,84.6,84.6,57.9,57.9,72.1,72.1,63.6,63.6,39.2,39.2,38.4,38.4,41.9,41.9,44.4,44.4,97.5,97.5,58.2,58.2,72.7,72.7,39.9,39.9,49.9,49.9,68.0,68.0,23.9,23.9,77.7,77.7,44.8,44.8,34.7,34.7,57.6,57.6,28.1,28.1,53.5,53.5,67.1,67.1,76.0,76.0,93.2,93.2,19.1,19.1,55.7,55.7,55.9,55.9,58.0,58.0],"reach":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"collide":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}</script>
+<div class="pc-steps">
+<button type="button" data-go="0"><b>重定向到 G02</b></button>
+<button type="button" data-go="1"><b>可行性</b></button>
+<button type="button" data-go="2"><b>运动质量</b></button>
+<button type="button" data-go="3"><b>录像分级</b></button>
+</div>
+<div class="pc-stage">
+<div class="pc-detail g2-view" data-view="0"><div class="g2-one"><figure class="g2-vid"><video data-src="media/g2/clean.mp4?v=69" poster="media/g2/clean.jpg?v=69" muted playsinline loop preload="none" width="800" height="600" aria-label="双手抓取与交接，G02 全程跟上"></video><figcaption><span>双手抓取与交接，G02 全程跟上</span></figcaption></figure>
+<div class="g2-side"><p>头部与手腕轨迹先经 One-Euro 滤波平滑，再由速度级全身逆运动学在位置与速度限制下映射到 G02 的头部和双臂。</p><div class="g2-key"><span style="--c:#29B878"><i></i>人类手腕目标</span><span style="--c:#4573E8"><i></i>G02 末端</span><span style="--c:#E34A4A"><i></i>残差 / 碰撞</span></div></div></div></div>
+<div class="pc-detail g2-view" data-view="1"><div class="g2-two"><figure class="g2-vid"><video data-src="media/g2/reach.mp4?v=69" poster="media/g2/reach.jpg?v=69" muted playsinline loop preload="none" width="800" height="600" aria-label="目标超出手臂工作空间"></video><figcaption><b class="g2-chk" data-flags="reach"><i></i>IK 可达性</b><span>目标超出手臂工作空间</span></figcaption></figure><figure class="g2-vid"><video data-src="media/g2/collide.mp4?v=69" poster="media/g2/collide.jpg?v=69" muted playsinline loop preload="none" width="800" height="600" aria-label="双手在胸前交叉"></video><figcaption><b class="g2-chk" data-flags="collide"><i></i>自碰撞</b><span>双手在胸前交叉</span></figcaption></figure></div>
+<p>逐帧检查逆运动学可达性与自碰撞；未收敛帧超过 5% 的录像直接剔除。</p></div>
+<div class="pc-detail g2-view" data-view="2"><div class="g2-two"><div><figure class="g2-vid"><video data-src="media/g2/clean.mp4?v=69" poster="media/g2/clean.jpg?v=69" muted playsinline loop preload="none" width="800" height="600" aria-label="干净片段 · 中位 0.0 mm"></video><figcaption><span>干净片段 · 中位 0.0 mm</span></figcaption></figure><svg class="g2-err" data-series="clean" viewBox="0 0 400 96" aria-hidden="true"></svg></div><div><figure class="g2-vid"><video data-src="media/g2/noisy.mp4?v=69" poster="media/g2/noisy.jpg?v=69" muted playsinline loop preload="none" width="800" height="600" aria-label="噪声片段 · 中位 69.4 mm（0.5 倍速）"></video><figcaption><span>噪声片段 · 中位 69.4 mm（0.5 倍速）</span></figcaption></figure><svg class="g2-err" data-series="noisy" viewBox="0 0 400 96" aria-hidden="true"></svg></div></div>
+<p>每帧以跟踪最差的连杆（左腕、右腕或头部）打分，旋转误差按 207 mm（腕）或 500 mm（头）的力臂换算成位移。</p></div>
+<div class="pc-detail g2-view" data-view="3"><div class="g2-scale"><div class="g2-marks"><div class="g2-mark ok" style="left:0.00%"><img src="media/g2/clean.jpg?v=69" alt="" width="800" height="600" loading="lazy"><b>干净片段</b><span>0.0 mm → L1</span></div><div class="g2-mark lo" style="left:56.47%"><img src="media/g2/noisy.jpg?v=69" alt="" width="800" height="600" loading="lazy"><b>噪声片段</b><span>69.4 mm → L4</span></div></div><div class="g2-segs"><span class="ok"><b>L1</b></span><span class="ok"><b>L2</b></span><span class="lo"><b>L3</b></span><span class="lo"><b>L4</b></span><span class="lo"><b>L5</b></span><span class="no"><b>Failed</b></span></div><div class="g2-ticks"><i style="left:16.667%">20</i><i style="left:33.333%">30</i><i style="left:50.000%">50</i><i style="left:66.667%">100</i><i style="left:83.333%">250 mm</i></div>
+<div class="g2-use"><span class="ok" style="flex:2">动作 + 视觉</span><span class="lo" style="flex:3">仅视觉</span><span class="no" style="flex:1">丢弃</span></div></div>
+<p>按中位误差分级。<strong>L1–L2</strong>（56.0%）监督动作与视觉；<strong>L3–L5</strong>（42.9%）只监督视觉；<strong>Failed</strong>（1.08%）直接丢弃。</p></div>
+</div>
+<p class="g2-note">示意片段：用同一套逆运动学把合成的手腕轨迹重定向到 G02 URDF，并在 MuJoCo 中渲染。</p>
+</div>
+<div class="table-scroll pc-onview" id="table-1"><table class="grade-table"><caption>等级、对应的监督与在人类录像中的占比</caption>
+<thead><tr><th>监督</th><th colspan="2" class="gh-good">动作与视觉</th><th colspan="3" class="gh-low">仅视觉</th><th class="gh-drop">丢弃</th></tr>
+<tr><th>等级</th><th>L1</th><th>L2</th><th>L3</th><th>L4</th><th>L5</th><th>Failed</th></tr></thead>
+<tbody><tr><td>中位误差</td><td>&lt; 20 mm</td><td>&lt; 30 mm</td><td>&lt; 50 mm</td><td>&lt; 100 mm</td><td>≤ 250 mm</td><td>其余</td></tr>
+<tr><td>录像占比</td><td>22.53%</td><td>33.47%</td><td>28.21%</td><td>11.62%</td><td>3.09%</td><td>1.08%</td></tr></tbody></table></div>
+<figure class="pc-chart"><script type="application/json">{"type":"line","source":"grade","text":{"a":"(a) 跟踪误差（帧）","b":"(b) 腕部 jerk（episode）","y":"超过阈值的比例（%）","ax":"跟踪误差（mm）","bx":"腕部 RMS jerk（m/s³，对数）","action":"（动作）","raw":"原始跟踪","robot":"G02 遥操作"}}</script></figure>
+<div class="caption">等级越严格，重定向误差越低、手腕运动越平滑，越接近真机遥操作。悬停图例可单独查看某一等级。</div>
+<div class="pc-box pc-g2 pc-g2h"><script type="application/json">{"fps":30,"human_l1":[0.0,0.0,0.1,0.3,0.2,0.2,0.3,0.6,0.6,0.5,0.3,0.0,0.1,0.3,0.3,0.1,2.3,3.4,0.1,0.2,0.1,0.1,4.6,8.4,10.1,5.1,6.2,8.5,7.7,0.8,0.7,4.3,9.2,11.4,11.7,3.5,2.2,2.3,2.5,2.7,6.8,13.3,18.6,14.8,4.9,2.8,3.1,3.3,3.7,4.0,4.5,4.6,8.7,11.2,11.7,12.4,10.2,16.3,20.3,32.5,41.7,40.3,27.9,6.6,9.0,23.0,44.8,68.0,83.5,85.3,85.0,82.4,67.1,45.8,21.1,7.1,6.5,5.5,4.7,4.0,12.3,19.4,16.5,13.5,6.4,7.5,8.4,8.8,9.2,17.3,14.8,7.1,6.1,5.7,6.0,6.7,7.3,7.7,7.3,6.7,6.0,5.5,4.9,4.0,3.0,2.0,1.8,1.3,1.3,3.7,1.5,0.6,0.2,0.1,0.5,1.0,1.4,1.7,1.9,2.2,2.5,2.8,3.2,3.6,4.1,4.5,4.9,5.1,5.3,5.5,5.6,5.6,5.7,5.8,5.9,5.9,5.9,6.0,6.0,6.0,6.0,5.9,5.8,5.5,5.2,4.7,4.4,4.3,4.3,4.3,4.4,4.5,4.4,4.3,4.1,3.8,3.6,3.3,3.1,2.9,3.2,2.6,2.4,2.3,2.2,2.7,1.7,1.8,1.8,1.9,2.1,2.5,2.6,2.8,2.9,3.1,3.2,3.5,3.8,4.2,4.7,5.1,5.4,5.6,5.7,5.8,5.7,5.6,5.5,5.3,5.3,5.4,5.5,5.6,5.8,5.7,5.5,5.0,4.4,4.1,3.8,3.7,3.7,3.8,3.9,3.9,3.8,3.6,3.4,3.4,3.4,3.8,4.3,4.9,5.5,5.8,5.9,5.8,6.0,6.6,7.2,8.0,8.7,9.2,9.2,9.0,8.8,8.8,9.0,8.8,9.0,9.1,9.1,8.9,8.4,8.1,7.9,7.8,7.6,7.5],"human_l4":[0.0,12.2,13.8,7.1,14.6,31.5,56.6,71.2,70.3,59.0,49.6,37.2,29.5,1.7,18.7,44.6,90.5,133.2,158.8,179.4,183.7,174.0,166.3,162.9,151.2,144.9,131.5,121.0,114.3,115.2,119.5,120.9,114.5,94.1,82.9,69.8,71.4,73.1,67.8,58.6,44.5,46.9,50.3,58.5,65.2,55.5,43.3,32.4,24.1,25.5,29.5,25.3,32.6,31.1,14.0,16.4,26.6,28.9,31.0,30.1,20.8,21.9,36.4,55.1,64.1,72.3,64.6,58.0,43.0,35.0,31.2,30.0,31.0,39.2,45.7,53.7,62.9,52.0,34.2,14.0,9.4,13.1,18.5,22.4,26.0,28.1,25.2,26.6,27.4,33.3,43.1,48.5,52.8,54.1,55.6,64.2,63.0,70.4,68.9,69.2,64.6,56.4,49.7,44.5,38.4,31.6,25.7,20.3,13.0,10.3,13.8,15.2,24.4,32.7,32.8,26.2,19.1,20.8,1.7,4.4,6.2,6.1,8.4,3.9,4.3,4.8,5.0,5.5,5.7,6.7,5.9,6.0,6.0,16.8,33.5,44.8,44.0,48.5,54.3,57.5,62.5,64.7,68.9,66.0,62.2,49.2,37.7,37.2,38.8,44.3,49.4,52.4,54.4,53.1,52.4,53.3,54.4,52.2,51.8,52.2,53.8,52.6,51.5,51.0,48.1,49.0,59.3,76.6,93.1,99.5,98.9,85.1,67.8,49.2,50.6,50.9,52.8,61.9,59.0,55.6,55.8,57.3,57.4,57.1,58.9,58.5,55.5,56.6,58.2,66.4,71.9,73.0,74.3,73.2,79.1,79.3,86.0,92.5,100.0,99.6,94.2,88.3,83.9,78.2,80.5,96.3,98.7,98.1,92.3,81.1,73.8,70.2,70.6,71.0,72.1,70.6,68.9,69.5,70.5,74.5,77.2,75.0,77.5,77.4,79.7,83.4,83.7,87.6,92.5,92.7,92.8,92.4,92.6,87.7,82.3,75.0,71.9,74.1,77.1,79.6]}</script><figure class="g2-human ok"><div class="g2-hv"><video data-src="media/g2/human_l1.mp4?v=69" poster="media/g2/human_l1.jpg?v=69" muted playsinline loop preload="none" width="1325" height="448" aria-label="把桌上的布叠好并放进收纳箱"></video><span class="g2-tag l">人类头部相机</span><span class="g2-tag r">G02 · 全身逆运动学</span></div><figcaption><div class="g2-hhead"><b class="g2-grade">L1</b><span class="g2-med">中位 5.1 mm</span><span class="g2-useb">动作 + 视觉</span><em>“把桌上的布叠好并放进收纳箱”</em></div><svg class="g2-err" data-series="human_l1" data-tone="ok" viewBox="0 0 400 96" aria-hidden="true"></svg><p>几乎每一帧都在 L1 线以下，这段录像同时监督动作与视觉。</p></figcaption></figure><figure class="g2-human lo"><div class="g2-hv"><video data-src="media/g2/human_l4.mp4?v=69" poster="media/g2/human_l4.jpg?v=69" muted playsinline loop preload="none" width="1325" height="448" aria-label="叠好布并装进塑料袋"></video><span class="g2-tag l">人类头部相机</span><span class="g2-tag r">G02 · 全身逆运动学</span></div><figcaption><div class="g2-hhead"><b class="g2-grade">L4</b><span class="g2-med">中位 55.3 mm</span><span class="g2-useb">仅视觉</span><em>“叠好布并装进塑料袋”</em></div><svg class="g2-err" data-series="human_l4" data-tone="lo" viewBox="0 0 400 96" aria-hidden="true"></svg><p>左腕的运动超出 G02 左臂能跟上的范围，头部误差也随之升高，这段录像只用于视觉。</p></figcaption></figure>
+<p class="g2-note">真实 MEgo 录像，用上面同一套逆运动学重定向。绿色为人类手腕目标，蓝色为 G02 末端，红色为超过 30 mm 的残差。</p>
+</div>
+<h4 id="training-samples">经验证的第一视角问答</h4>
+<p>同一批录像还会生成问答对，提问时刻保证双手和被操作物体都可见。场景与定位类答案由 Qwen3.5-35B-A3B 生成，手部运动类答案直接由手腕轨迹计算，最后经模型验证去掉格式错误或前后矛盾的问答。</p>
+<div class="pc-box pc-vqa" data-cycle="4200">
+<div class="vq-meta"><span>一条真实 episode 的采样帧</span><b>9 条中保留 6 条</b><em>Pick · “双手配合拿起白色袋装牙刷” · episode 0，第 33 帧</em></div>
+<div class="vq-img"><img src="figures/vqa/pick-f033.webp" alt="第一视角画面：双手在托盘上方拿着袋装牙刷" width="960" height="540" loading="lazy"><img class="vq-arrow" data-view="8" src="figures/vqa/pick-f033-arrow.webp" alt="" width="960" height="540" loading="lazy"><svg class="vq-ov" viewBox="0 0 960 540" aria-hidden="true"><g data-view="0"><g class="vq-pin "><line x1="466" y1="150" x2="466" y2="118"/><circle cx="466" cy="150" r="5"/></g><g class="vq-tag "><rect x="377" y="106" width="178" height="24" rx="12"/><text x="466" y="124">white bagged item</text></g><g class="vq-pin "><line x1="400" y1="380" x2="300" y2="420"/><circle cx="400" cy="380" r="5"/></g><g class="vq-tag "><rect x="244" y="408" width="112" height="24" rx="12"/><text x="300" y="426">black tray</text></g><g class="vq-pin "><line x1="540" y1="252" x2="640" y2="196"/><circle cx="540" cy="252" r="5"/></g><g class="vq-tag "><rect x="565" y="184" width="150" height="24" rx="12"/><text x="640" y="202">white tools ×4</text></g><g class="vq-pin "><line x1="490" y1="345" x2="600" y2="400"/><circle cx="490" cy="345" r="5"/></g><g class="vq-tag "><rect x="516" y="388" width="168" height="24" rx="12"/><text x="600" y="406">small packets ×3</text></g><g class="vq-pin "><line x1="335" y1="270" x2="210" y2="380"/><circle cx="335" cy="270" r="5"/></g><g class="vq-tag "><rect x="98" y="368" width="225" height="24" rx="12"/><text x="210" y="386">yellow rubber bands ×2</text></g><g class="vq-pin "><line x1="200" y1="62" x2="150" y2="22"/><circle cx="200" cy="62" r="5"/></g><g class="vq-tag "><rect x="52" y="10" width="197" height="24" rx="12"/><text x="150" y="28">pink bubble wrap ×4</text></g><g class="vq-pin "><line x1="652" y1="40" x2="780" y2="40"/><circle cx="652" cy="40" r="5"/></g><g class="vq-tag "><rect x="682" y="28" width="197" height="24" rx="12"/><text x="780" y="46">white plastic spool</text></g><g class="vq-pin "><line x1="470" y1="470" x2="470" y2="500"/><circle cx="470" cy="470" r="5"/></g><g class="vq-tag "><rect x="409" y="488" width="121" height="24" rx="12"/><text x="470" y="506">green table</text></g><g class="vq-pin bad"><line x1="292" y1="210" x2="250" y2="128"/><circle cx="292" cy="210" r="5"/></g><g class="vq-tag bad"><rect x="161" y="116" width="178" height="24" rx="12"/><text x="250" y="134">person's hands ×2</text></g><g class="vq-pin bad"><line x1="636" y1="235" x2="250" y2="128"/><circle cx="636" cy="235" r="5"/></g></g><g data-view="1"><rect x="380" y="216" width="165" height="177" class="faint"/><line class="vq-mask blue" x1="393" y1="263" x2="558" y2="246" style="stroke-width:11px"/><line class="vq-mask blue" x1="393" y1="271" x2="560" y2="257" style="stroke-width:11px"/><line class="vq-mask blue" x1="393" y1="284" x2="562" y2="281" style="stroke-width:11px"/><line class="vq-mask blue" x1="393" y1="297" x2="564" y2="301" style="stroke-width:11px"/><line class="vq-lead" x1="391" y1="263" x2="360" y2="236"/><g class="vq-badge "><circle cx="352" cy="236" r="12"/><text x="352" y="242">1</text></g><line class="vq-lead" x1="391" y1="271" x2="360" y2="262"/><g class="vq-badge "><circle cx="352" cy="262" r="12"/><text x="352" y="268">2</text></g><line class="vq-lead" x1="391" y1="284" x2="360" y2="288"/><g class="vq-badge "><circle cx="352" cy="288" r="12"/><text x="352" y="294">3</text></g><line class="vq-lead" x1="391" y1="297" x2="360" y2="314"/><g class="vq-badge "><circle cx="352" cy="314" r="12"/><text x="352" y="320">4</text></g><g class="vq-tag blue"><rect x="345" y="400" width="234" height="24" rx="12"/><text x="462" y="418">white tools in tray = 4</text></g></g><g data-view="2"><rect x="341" y="135" width="250" height="85" class="amber"/><g class="vq-tag amber"><rect x="405" y="105" width="121" height="24" rx="12"/><text x="466" y="123">state: held</text></g><circle class="vq-dot amber" cx="292" cy="170" r="7"/><circle class="vq-dot amber" cx="636" cy="190" r="7"/></g><g data-view="3"><ellipse class="vq-near" cx="292" cy="210" rx="78" ry="92"/><ellipse class="vq-near" cx="636" cy="235" rx="78" ry="98"/><g class="vq-tag green"><rect x="217" y="318" width="150" height="24" rx="12"/><text x="292" y="336">nearest: hands</text></g><rect x="590" y="0" width="136" height="74" class="far"/><g class="vq-tag violet"><rect x="572" y="84" width="159" height="24" rx="12"/><text x="652" y="102">farthest: spool</text></g></g><g data-view="4"><rect x="380" y="216" width="165" height="177" class="faint"/><rect x="341" y="135" width="250" height="85" class="b1"/><line class="vq-mask teal" x1="393" y1="263" x2="558" y2="246" style="stroke-width:8px"/><line class="vq-mask teal" x1="393" y1="271" x2="560" y2="257" style="stroke-width:8px"/><line class="vq-mask teal" x1="393" y1="284" x2="562" y2="281" style="stroke-width:8px"/><line class="vq-mask teal" x1="393" y1="297" x2="564" y2="301" style="stroke-width:8px"/><line class="vq-mask teal" x1="428" y1="352" x2="450" y2="322" style="stroke-width:12px"/><line class="vq-mask teal" x1="440" y1="368" x2="458" y2="332" style="stroke-width:12px"/><line class="vq-mask teal" x1="475" y1="375" x2="474" y2="328" style="stroke-width:12px"/><line class="vq-mask teal" x1="510" y1="355" x2="490" y2="330" style="stroke-width:12px"/><line class="vq-rel" x1="332" y1="160" x2="351" y2="175"/><g class="vq-tag blue"><rect x="142" y="116" width="215" height="24" rx="12"/><text x="250" y="134">hands — holding — bag</text></g><line class="vq-rel" x1="466" y1="220" x2="466" y2="220"/><g class="vq-tag blue"><rect x="606" y="116" width="187" height="24" rx="12"/><text x="700" y="134">bag — above — tray</text></g><g class="vq-tag teal"><rect x="312" y="400" width="300" height="24" rx="12"/><text x="462" y="418">tools, packets — inside — tray</text></g></g><g data-view="5"><rect x="341" y="135" width="250" height="85" class="b1"/><rect x="844" y="92" width="116" height="157" class="b1"/><g class="vq-badge blue"><circle cx="355" cy="149" r="12"/><text x="355" y="155">1</text></g><g class="vq-badge blue"><circle cx="858" cy="106" r="12"/><text x="858" y="112">2</text></g></g><g data-view="6"><rect x="341" y="136" width="249" height="84" class="b2"/><g class="vq-tag bad"><rect x="264" y="106" width="403" height="24" rx="12"/><text x="466" y="124">nearest = farthest = leftmost = rightmost</text></g></g><g data-view="7"><circle class="vq-wrist" cx="271" cy="285" r="12"/><circle class="vq-wrist" cx="654" cy="299" r="12"/><g class="vq-tag amber"><rect x="206" y="240" width="131" height="24" rx="12"/><text x="271" y="258">L (282, 528)</text></g><g class="vq-tag amber"><rect x="589" y="254" width="131" height="24" rx="12"/><text x="654" y="272">R (682, 554)</text></g></g></svg></div>
+<div class="vq-side"><div class="vq-grp"><small>物体语义</small><div><button type="button" data-go="0" class="x">物体存在</button><button type="button" data-go="1" class="">计数</button><button type="button" data-go="2" class="">属性</button></div></div><div class="vq-grp"><small>空间理解</small><div><button type="button" data-go="3" class="">相对深度</button><button type="button" data-go="4" class="">空间关系</button><button type="button" data-go="5" class="">类别框</button></div></div><div class="vq-grp"><small>目标与运动</small><div><button type="button" data-go="6" class="x">指定目标框</button><button type="button" data-go="7" class="">手腕位置</button><button type="button" data-go="8" class="x">手腕方向</button></div></div></div>
+<div class="pc-stage"><div class="vq-card" data-view="0"><div class="vq-head"><b>物体存在</b><span class="vq-src">Qwen3.5-35B-A3B</span><span class="vq-no">✕ 被验证剔除</span></div><p class="vq-how">Qwen 列出画面里所有物体，每个给出类别、简短描述和数量，与任务最相关的排在前面。这份清单会被深度、空间和计数题复用。</p><div class="vq-q"><b>Q</b><span>List all distinct objects in this ego-view frame, manipulated or closest first. Exclude hands and arms.</span></div><div class="vq-a"><b>A</b><code>white bagged item ×1 · black tray ×1 · white tools ×4 · small packets ×3 · yellow rubber bands ×2 · pink bubble wrap ×4 · white plastic spool ×1 · green table ×1 · person's hands ×2</code></div><p class=vq-why>答案列出了题目要求排除的手。</p></div><div class="vq-card" data-view="1"><div class="vq-head"><b>计数</b><span class="vq-src">Qwen3.5-35B-A3B</span><span class="vq-ok">✓ 通过验证，保留</span></div><p class="vq-how">Qwen 针对一个与任务相关的类别出一道计数题，并给出准确数量。</p><div class="vq-q"><b>Q</b><span>How many white tools are inside the black tray?</span></div><div class="vq-a"><b>A</b><code>{"category": "white tools", "count": 4}</code></div></div><div class="vq-card" data-view="2"><div class="vq-head"><b>属性</b><span class="vq-src">Qwen3.5-35B-A3B</span><span class="vq-ok">✓ 通过验证，保留</span></div><p class="vq-how">针对一个物体问颜色或状态（开 / 合、空 / 满）。</p><div class="vq-q"><b>Q</b><span>What is the physical state of the white bagged item being held by the hands?</span></div><div class="vq-a"><b>A</b><code>{"instance": "white bagged item", "attribute_type": "state", "value": "held"}</code></div></div><div class="vq-card" data-view="3"><div class="vq-head"><b>相对深度</b><span class="vq-src">Qwen3.5-35B-A3B</span><span class="vq-ok">✓ 通过验证，保留</span></div><p class="vq-how">基于物体清单，Qwen 选出离相机最近和最远的物体，并用大小、遮挡、透视等视觉线索说明理由。</p><div class="vq-q"><b>Q</b><span>Which listed object appears closest to the camera, and which farthest away? Consider apparent size and occlusion.</span></div><div class="vq-a"><b>A</b><code>nearest: "person's hands" (foreground, largest)
+farthest: "white plastic spool" (top right, smallest)</code></div></div><div class="vq-card" data-view="4"><div class="vq-head"><b>空间关系</b><span class="vq-src">Qwen3.5-35B-A3B</span><span class="vq-ok">✓ 通过验证，保留</span></div><p class="vq-how">主语–关系–宾语三元组。左右上下按图像平面判断，前后按深度线索判断。</p><div class="vq-q"><b>Q</b><span>Describe the spatial layout of the objects. Specifically, how are the white bagged item, black tray, and white tools positioned relative to each other?</span></div><div class="vq-a"><b>A</b><code>person's hands — holding — white bagged item · white bagged item — above — black tray · white tools — inside — black tray  (+5 more)</code></div></div><div class="vq-card" data-view="5"><div class="vq-head"><b>类别框</b><span class="vq-src">Qwen3.5-35B-A3B</span><span class="vq-ok">✓ 通过验证，保留</span></div><p class="vq-how">框出某类物体的所有实例，坐标归一化到 0–1000，原点在左上角。</p><div class="vq-q"><b>Q</b><span>Locate all visible instances of the white bagged item being held by the hands.</span></div><div class="vq-a"><b>A</b><code>[{"bbox": [355, 250, 616, 408]}, {"bbox": [879, 171, 1000, 462]}]</code></div></div><div class="vq-card" data-view="6"><div class="vq-head"><b>指定目标框</b><span class="vq-src">Qwen3.5-35B-A3B</span><span class="vq-no">✕ 被验证剔除</span></div><p class="vq-how">按指代框出一个实例：最近、最远、最左、最右，或用一句描述指定。</p><div class="vq-q"><b>Q</b><span>For each reference, output the bounding box of the matching white bagged item: nearest · farthest · leftmost · rightmost · text and barcode.</span></div><div class="vq-a"><b>A</b><code>all five references → [355, 252, 615, 408]</code></div><p class=vq-why>最近、最远、最左、最右给出的是同一个框。</p></div><div class="vq-card" data-view="7"><div class="vq-head"><b>手腕位置</b><span class="vq-src">三维手腕投影</span><span class="vq-ok">✓ 通过验证，保留</span></div><p class="vq-how">不问模型：把跟踪得到的三维手腕位置用相机内参投影到头部画面，再归一化到 0–1000。</p><div class="vq-q"><b>Q</b><span>Where are the operator's wrists located? Output JSON: {"left_hand": [x, y], "right_hand": [x, y]}</span></div><div class="vq-a"><b>A</b><code>{"left_hand": [282.3, 527.6], "right_hand": [681.6, 554.2]}</code></div></div><div class="vq-card" data-view="8"><div class="vq-head"><b>手腕方向</b><span class="vq-src">三维手腕投影</span><span class="vq-no">✕ 被验证剔除</span></div><p class="vq-how">用 1 秒后的手腕投影得到真实方向。从手腕出发画 4 个相差 90° 的箭头，其中一个是正确方向，另加一个“静止”选项。</p><div class="vq-q"><b>Q</b><span>Which arrow matches the left wrist's net displacement in the image over the next 30 frames (1 second)? A up · B left · C down · D right · E static</span></div><div class="vq-a"><b>A</b><code>C</code></div><p class=vq-why>验证模型认为手腕几乎没动，与投影答案不一致，这条被剔除。</p></div></div>
+<p class="g2-note">每条问答都经过：生成 → 第一轮验证（格式与内容）→ 改写问题措辞、答案不变 → 第二轮验证。上面的问答取自管线输出，较长的有删节。</p>
+</div>
+</section>
+</section>
+<section id="model">
+<h2 id="model-title">模型</h2>
+<p>Qwen3.5-VL-4B 骨干读取最多三路相机画面和指令；约 3 亿参数的 Joint DiT 把 1 秒的动作块和头部画面的未来 DINOv3 特征<em>一起</em>去噪，让策略在学习动作的同时预判场景会怎么变化。</p>
+<span id="model-objectives"></span>
+<figure class="pc-box pc-arch" id="architecture-motion"><script type="application/json">{"tasks": ["bread_to_toaster", "stack_bowls", "sweep_trash", "fold_clothes"], "t": {"cross": "逐层交叉注意力：每个 DiT token 读取下一层 VLM 特征", "joint": "联合自注意力：状态、视觉与动作 token 互相注意", "block": "Block", "layer": "层", "all": "8 个 block ×（4 层逐层交叉注意力 + 1 层联合自注意力）", "pred": "预测", "gt": "真实值"}}</script>
+<div class="pa-top"><div class="pc-seg pa-tasks"><button type="button" data-task="bread_to_toaster">面包放进烤面包机</button><button type="button" data-task="stack_bowls">叠碗</button><button type="button" data-task="sweep_trash">扫垃圾</button><button type="button" data-task="fold_clothes">叠衣服</button></div>
+<div class="pa-tv">共享流时间 <b>t = <span>1.00</span></b></div></div>
+<div class="pa-main">
+<div class="pa-col pa-in">
+<div class="pa-h">当前头部画面</div>
+<div class="pa-img"><img class="pa-rgb" src="figures/vl/bread_to_toaster-rgb.webp" alt="" width="448" height="280"></div>
+<div class="pa-row"><i class="pa-tok o"></i><i class="pa-tok o"></i><i class="pa-tok o"></i><i class="pa-tok o"></i><i class="pa-tok o"></i><em>观测 token</em></div>
+<div class="pa-row"><i class="pa-tok l"></i><i class="pa-tok l"></i><i class="pa-tok l"></i><i class="pa-tok l"></i><em>语言 token</em></div>
+</div>
+<div class="pa-arrow" aria-hidden="true"></div>
+<div class="pa-col pa-core">
+<div class="pa-block vlm"><b>Qwen3.5-VL VLM</b><small>视觉语言骨干 · 4B</small></div>
+<div class="pa-cond" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="pa-block dit"><b>Flow-matching Joint DiT</b><small>约 3 亿参数 · 8 个 block</small>
+<div class="pa-seq"><span class="pa-g"><span><i class="pa-tok s">S</i></span><em>状态</em></span><span class="pa-g v"><span><i class="pa-tok v n"></i><i class="pa-tok v n"></i><i class="pa-tok v n"></i><i class="pa-tok v n"></i><i class="pa-tok v n"></i></span><em>视觉 × 196</em></span><span class="pa-g a"><span><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i></span><em>动作 × 30</em></span></div>
+</div>
+<div class="pa-tbar" aria-hidden="true"><span>t = 1</span><div><i></i></div><span>0</span></div>
+</div>
+<div class="pa-arrow" aria-hidden="true"></div>
+<div class="pa-col pa-out">
+<div class="pa-h"><span class="pa-which">预测</span> · 1 秒后</div>
+<div class="pa-img lat"><img class="pa-pred" src="figures/vl/bread_to_toaster-pred.webp" alt="" width="448" height="280"><img class="pa-gt" src="figures/vl/bread_to_toaster-gt.webp" alt="" width="448" height="280"><canvas class="pa-noise" width="28" height="18"></canvas></div>
+<div class="pc-seg pa-cmp"><button type="button" data-cmp="pred">预测</button><button type="button" data-cmp="gt">真实值</button></div>
+<div class="pa-act"><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i><i class="pa-tok a n"></i></div>
+<div class="pa-actl">动作块 A · 30 步 × 52 维</div>
+</div>
+</div>
+<div class="pa-attn">
+<div class="pa-mat" aria-hidden="true"></div>
+<div class="pa-attn-txt">
+<div class="pa-h">注意力模式</div>
+<div class="pa-key"><span class="k1"><i></i>VLM 内部注意力</span><span class="k2"><i></i>逐层交叉注意力</span><span class="k3"><i></i>联合自注意力（周期性）</span></div>
+<div class="pa-layer" aria-live="off"></div>
+<p>8 个 DiT block 中，每个先做 4 层交叉注意力，依次读取 VLM 的逐层特征，再做 1 层联合自注意力，把动作意图与预测的场景变化耦合起来。</p>
+</div>
+</div>
+</figure>
+<div class="caption">左：头部相机输入。中：Joint DiT 在同一流时间 t 下联合去噪状态、未来视觉与动作 token。右：1 秒后 DINOv3 特征的预测与真实值，四项 G02 任务。下：逐层注意力。</div>
+<section id="routing">
+<h3 id="routing-title">每个样本只训练它能监督的部分</h3>
+<p>机器人轨迹、分级后的人类录像、开源与仿真视频以及问答样本在同一批次中混合训练。无动作样本用可学习的占位 token 填充状态和动作槽位，而不是塞全零，因此只训练视觉预测，不会干扰动作通路。</p>
+<div class="pc-box pc-route" data-cycle="3600" id="routing-figure">
+<div class="rt2-top"><div class="pc-seg"><button type="button" data-go="0">动作 + 视觉</button><button type="button" data-go="1">仅视觉</button><button type="button" data-go="2">VQA</button></div><div class="rt2-key"><span class="k-real"><i></i>真实 token</span><span class="k-ph"><i></i>可学习占位</span><span class="k-off"><i></i>未参与</span></div></div>
+<div class="rt2">
+<div class="rt2-col vlm">
+<div class="rt2-out q"><span class="tks"><i></i><i></i><i></i><i></i></span><b>语言回答</b><em>VQA 损失</em></div>
+<div class="rt2-mod"><b>Qwen3.5-VL VLM</b><small>视觉语言骨干</small></div>
+<div class="rt2-in"><span class="grp o"><span class="tks"><i></i><i></i><i></i><i></i><i></i></span><em>观测 token</em></span><span class="grp l"><span class="tks"><i></i><i></i><i></i></span><em>语言 token</em></span></div>
+</div>
+<div class="rt2-col dit">
+<div class="rt2-outs"><div class="rt2-out v"><span class="tks"><i></i><i></i><i></i><i></i></span><b>未来视觉目标</b><em>视觉损失</em></div>
+<div class="rt2-out a"><span class="tks"><i></i><i></i><i></i><i></i></span><b>动作</b><em>动作损失</em></div></div>
+<div class="rt2-mod"><b>Flow-matching DiT</b><small>联合去噪</small></div>
+<div class="rt2-in"><span class="grp s"><span class="tks"><i></i></span><em><span class="real">S</span><span class="ph">S̃</span></em></span><span class="grp v"><span class="tks"><i></i><i></i><i></i><i></i></span><em>V<sub>t</sub> · 196</em></span><span class="grp a"><span class="tks"><i></i><i></i><i></i><i></i></span><em><span class="real">A<sub>t</sub></span><span class="ph">Ã</span> · 30</em></span></div>
+</div>
+</div>
+</div>
+<div class="caption">按论文模型图绘制：不同类型样本激活的输入 token、输出与损失。</div>
+</section>
+</section>
+<section id="capabilities"><span id="experiments"></span>
+<h2 id="capabilities-title">零样本能力</h2>
+<p>在任何任务微调之前，我们直接把预训练模型部署到 G02 + SP-90D 夹爪上，给它 <strong>100 条新的语言指令</strong>（88 项单臂、12 项双臂），每项 5 次试验。</p>
+<section id="taxonomy">
+<h3 id="taxonomy-title">八类能力</h3>
+<div class="zs-cards pc-onview"><a class="zs-card" href="tasks-zh.html#grounding" data-cat="0" style="--c:#2F4F9E;--n:0"><div class="bd"><h4>指令理解<small>21 项</small></h4><p>按指令中的属性与空间线索找目标。</p></div><div class="mos"><img src="figures/zs/f071.webp?v=69" alt="" width="640" height="360" loading="lazy"><img src="figures/zs/f006.webp?v=69" alt="" width="640" height="360" loading="lazy"></div></a><a class="zs-card" href="tasks-zh.html#objects" data-cat="1" style="--c:#4572E7;--n:1"><div class="bd"><h4>物体泛化<small>20 项</small></h4><p>抓取、放置新形状和新物品。</p></div><div class="mos"><img src="figures/zs/f010.webp?v=69" alt="" width="640" height="360" loading="lazy"><img src="figures/zs/f086.webp?v=69" alt="" width="640" height="360" loading="lazy"></div></a><a class="zs-card" href="tasks-zh.html#tools" data-cat="2" style="--c:#6F8DEA;--n:2"><div class="bd"><h4>工具使用<small>16 项</small></h4><p>擦、扫、倒、舀、搅。</p></div><div class="mos"><img src="figures/zs/f019.webp?v=69" alt="" width="640" height="360" loading="lazy"><img src="figures/zs/f018.webp?v=69" alt="" width="640" height="360" loading="lazy"></div></a><a class="zs-card" href="tasks-zh.html#nonrigid" data-cat="3" style="--c:#9FB4F0;--n:3"><div class="bd"><h4>柔性物体<small>11 项</small></h4><p>处理布、纸、绳和袜子。</p></div><div class="mos"><img src="figures/zs/f003.webp?v=69" alt="" width="640" height="360" loading="lazy"><img src="figures/zs/f095.webp?v=69" alt="" width="640" height="360" loading="lazy"></div></a><a class="zs-card" href="tasks-zh.html#placement" data-cat="4" style="--c:#C4B3ED;--n:4"><div class="bd"><h4>稳定放置<small>9 项</small></h4><p>堆叠、套放或把物体立起来。</p></div><div class="mos"><img src="figures/zs/f014.webp?v=69" alt="" width="640" height="360" loading="lazy"><img src="figures/zs/f026.webp?v=69" alt="" width="640" height="360" loading="lazy"></div></a><a class="zs-card" href="tasks-zh.html#insertion" data-cat="5" style="--c:#9C86D6;--n:5"><div class="bd"><h4>插入<small>8 项</small></h4><p>把物体插进窄槽或挂上钩子。</p></div><div class="mos"><img src="figures/zs/f053.webp?v=69" alt="" width="640" height="360" loading="lazy"><img src="figures/zs/f016.webp?v=69" alt="" width="640" height="360" loading="lazy"></div></a><a class="zs-card" href="tasks-zh.html#articulated" data-cat="6" style="--c:#7E68C2;--n:6"><div class="bd"><h4>铰接物体<small>8 项</small></h4><p>打开盖子、抽屉、瓶盖和插销。</p></div><div class="mos"><img src="figures/zs/f022.webp?v=69" alt="" width="640" height="360" loading="lazy"><img src="figures/zs/f023.webp?v=69" alt="" width="640" height="360" loading="lazy"></div></a><a class="zs-card" href="tasks-zh.html#retrieval" data-cat="7" style="--c:#AAB6CD;--n:7"><div class="bd"><h4>取物<small>7 项</small></h4><p>从容器里或遮挡物下取出物体。</p></div><div class="mos"><img src="figures/zs/f091.webp?v=69" alt="" width="640" height="360" loading="lazy"><img src="figures/zs/f044.webp?v=69" alt="" width="640" height="360" loading="lazy"></div></a></div>
+<div class="caption">每张卡片对应一类能力，配两项代表任务在 10 万小时预训练下的执行画面。点击卡片可在任务库中查看该类任务，悬停可在下方任务墙中找到对应行。</div>
+<a class="zs-more" href="tasks-zh.html"><span>任务库</span>浏览全部 100 项零样本任务，观看每项的一次成功试验 →</a>
+</section>
+<section id="s6">
+<h3 id="s6-title">预训练数据越多，会的越多</h3>
+<div class="pc-box zs-wall"><script type="application/json">{"zh": true, "scales": ["30K", "50K", "75K", "100K"], "t": {"solved": "至少成功一次的任务", "sr": "完整成功率", "grasp": "抓取失败（越低越好）", "covered": "覆盖的能力类别", "full": "5 次全部成功的任务", "vs": "相比 30K", "replay": "↻ 重播"}}</script>
+<div class="zs-head"><div class="pc-seg zs-scales"></div></div>
+<div class="zs-kpis"></div>
+<div class="zs-rows"></div>
+<div class="zs-legend"><span>5 次中的成功次数：</span><span class="ramp"><i style="background:#EDEFF5"></i><i style="background:#C9D5F7"></i><i style="background:#9DB2F1"></i><i style="background:#6F8DEA"></i><i style="background:#4A6BD6"></i><i style="background:#2F4F9E"></i></span><span>0 → 5</span><span>· 悬停色块查看指令</span></div>
+</div>
+<div class="caption">100 项任务墙。每个色块是一项任务，按能力分组、按 10 万小时下的成功次数排序。任务墙会从 3 万小时播放到 10 万小时，点击数据量可固定查看。</div>
+<p class="finding">从 3 万到 10 万小时，每项指标都在提升，提升覆盖全部八类能力。</p>
+<p>至少成功一次的任务从 57 项增至 66 项，抓取失败（空抓、意外松开、掉落）从 500 次中的 136 次降到 95 次。有 17 项任务从 0 变为至少成功一次，例如把笔放进笔筒（0% → 100%）、从篮子里取出苹果（0% → 80%）、用勺子舀豆子（0% → 60%）。扩大数据先拓宽覆盖面，再提升可靠性：解决任务数的增长在 7.5 万小时前就已完成；从 7.5 万到 10 万小时，5 次全成功的任务从 13 项跃升到 23 项，例如打开垃圾桶盖从 20% 升到 100%。</p>
+<figure class="pc-chart"><script type="application/json">{"type":"line","digits":0,"height":200,"rows":[[0,1,2,3]],"panels":[{"title":"(a) 解决的任务数","x":["30K","50K","75K","100K"],"ylim":[50,70],"yticks":[50,60,70],"series":[{"key":"a","label":"解决的任务（共 100）","color":"#2F4F9E","values":[57,60,66,66],"labels":true}]},{"title":"(b) 完整成功率","x":["30K","50K","75K","100K"],"ylim":[30,45],"yticks":[30,35,40,45],"ytickFmt":"{}%","series":[{"key":"b","label":"完整成功率（%）","color":"#4572E7","values":[35.4,39.4,37.2,41.0],"labels":true,"digits":1}]},{"title":"(c) 抓取失败 ↓","x":["30K","50K","75K","100K"],"ylim":[80,145],"yticks":[80,100,120,140],"series":[{"key":"c","label":"失败试验（共 500）","color":"#9C86D6","values":[136,110,103,95],"labels":true}]},{"title":"(d) 覆盖的类别","x":["30K","50K","75K","100K"],"ylim":[0,8],"yticks":[0,2,4,6,8],"series":[{"key":"d","label":"类别（共 8）","color":"#2F4F9E","values":[4,5,7,8],"labels":true}]}]}</script></figure>
+<div class="caption">100 项任务在 3 万、5 万、7.5 万、10 万小时预训练数据下的四项指标。某类别中至少一半任务成功过一次，即视为覆盖该类别。</div>
+<div class="vs-grid" style="--cols:1"><figure class="video-slot" data-src="media/zs/montage-zh.mp4?v=69" data-poster="media/zs/montage-zh.jpg?v=69"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>跨类别零样本集锦</b><small>每类能力各取一次成功试验，来自 10 万小时检查点，不做任务微调。片段按右上角标注倍速播放。</small></div></figure></div>
+</section>
+</section>
+<section id="posttrain-eval">
+<h2 id="posttrain-eval-title">后训练</h2>
+<p>接下来看这些能力在下游任务后训练后能迁移多少。每组对比都使用相同的指令、测试用例、机器人初始位姿和训练步数。</p>
+<div class="pc-box pc-tmap pc-reveal" id="posttrain-map"><div class="tm-key"><span><i class="d g"></i>SP-90D 夹爪</span><span><i class="d w"></i>WUJI 灵巧手</span><span><i class="d o">1</i>长程任务阶段（按执行顺序）</span><span><em>新</em>新场景</span></div><div class="tm-scroll"><table class="tm"><thead><tr><th></th><th scope="col" title="指令理解"><span>指令理解</span></th><th scope="col" title="物体泛化"><span>物体泛化</span></th><th scope="col" title="工具使用"><span>工具使用</span></th><th scope="col" title="柔性物体"><span>柔性物体</span></th><th scope="col" title="稳定放置"><span>稳定放置</span></th><th scope="col" title="插入"><span>插入</span></th><th scope="col" title="铰接物体"><span>铰接物体</span></th><th scope="col" title="取物"><span>取物</span></th></tr></thead><tbody><tr class="tm-grp"><th colspan="9" scope="rowgroup"><b>少样本</b><span>4 项 · SP-90D 夹爪 · 25–100 条示范</span></th></tr><tr><th scope="row">面包放进烤面包机</th><td></td><td></td><td></td><td></td><td></td><td><i class="d g" style="--i:0"></i></td><td></td><td></td></tr><tr><th scope="row">叠三个碗</th><td></td><td></td><td></td><td></td><td><i class="d g" style="--i:1"></i></td><td></td><td></td><td></td></tr><tr><th scope="row">叠衣服</th><td></td><td></td><td></td><td><i class="d g" style="--i:2"></i></td><td></td><td></td><td></td><td></td></tr><tr><th scope="row">用工具清理桌面</th><td></td><td></td><td><i class="d g" style="--i:3"></i></td><td></td><td></td><td></td><td></td><td></td></tr><tr class="tm-grp"><th colspan="9" scope="rowgroup"><b>灵巧手</b><span>6 项 · 20 自由度 WUJI 灵巧手</span></th></tr><tr><th scope="row">包子放进盆</th><td></td><td><i class="d w" style="--i:4"></i></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th scope="row">擦白板</th><td></td><td></td><td><i class="d w" style="--i:5"></i></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th scope="row">叠碗</th><td></td><td></td><td></td><td></td><td><i class="d w" style="--i:6"></i></td><td></td><td></td><td></td></tr><tr><th scope="row">包子放进纸杯</th><td></td><td></td><td><i class="d w" style="--i:7"></i></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th scope="row">收拾垃圾</th><td></td><td><i class="d w" style="--i:8"></i></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th scope="row">扫垃圾</th><td></td><td></td><td><i class="d w" style="--i:9"></i></td><td></td><td></td><td></td><td></td><td></td></tr><tr class="tm-grp"><th colspan="9" scope="rowgroup"><b>长程</b><span>4 项 · 一条指令串起三种能力 · 两项在新场景</span></th></tr><tr><th scope="row">清理桌面</th><td></td><td><i class="d o" style="--i:10.0">1</i></td><td></td><td></td><td><i class="d o" style="--i:11.0">3</i></td><td><i class="d o" style="--i:10.5">2</i></td><td></td><td></td></tr><tr><th scope="row">收纳吹风机</th><td></td><td><i class="d o" style="--i:11.0">1</i></td><td></td><td><i class="d o" style="--i:11.5">2</i></td><td></td><td></td><td><i class="d o" style="--i:12.0">3</i></td><td></td></tr><tr><th scope="row">书放上书架<em title="新场景">新</em></th><td></td><td><i class="d o" style="--i:12.5">2</i></td><td></td><td></td><td></td><td><i class="d o" style="--i:13.0">3</i></td><td><i class="d o" style="--i:12.0">1</i></td><td></td></tr><tr><th scope="row">面包抹果酱<em title="新场景">新</em></th><td></td><td><i class="d o" style="--i:13.0">1</i></td><td><i class="d o" style="--i:14.0">3</i></td><td></td><td></td><td></td><td><i class="d o" style="--i:13.5">2</i></td><td></td></tr></tbody></table></div></div>
+<div class="caption">同一台 G02 上的 14 项真机后训练任务覆盖全部八类能力。实心点为任务的主要能力，空心圈为长程任务中间阶段用到的能力。</div>
+<section id="few-shot">
+<h3 id="few-shot-title">少样本适配</h3>
+<p>四项夹爪任务，各考察一种难点：窄缝插入、双臂堆叠、叠衣服和多阶段工具使用。</p>
+<figure class="pc-chart"><script type="application/json">{"type":"line","digits":0,"unit":"%","height":230,"rows":[[0],[1,2,3,4]],"legend":[{"label":"EgoCraft，25–100 条示范","color":"#4572E7","marker":"dot"},{"label":"π0.5，100 条示范","color":"#8659AB","dash":1},{"label":"OpenWAM，100 条示范","color":"#2E9C95","dash":1},{"label":"LDA，100 条示范","color":"#9AA0B4","dash":1}],"panels":[{"title":"四项任务平均","x":["25","50","75","100"],"ylim":[0,100],"yticks":[0,25,50,75,100],"ytickFmt":"{}%","baselines":[{"y":42,"color":"#8659AB","label":"π0.5 42","anchor":"end","below":false},{"y":38,"color":"#2E9C95","label":"OpenWAM 38","anchor":"start","below":false},{"y":3,"color":"#9AA0B4","label":"LDA 3","anchor":"start","below":true}],"series":[{"key":"O","label":"EgoCraft","color":"#4572E7","width":3,"values":[34,49,56,76],"labels":true,"labelDy":-11}],"xlabel":"任务示范数（EgoCraft）","weight":1},{"title":"面包放进烤面包机","x":["25","50","75","100"],"ylim":[0,100],"yticks":[0,25,50,75,100],"ytickFmt":"{}%","baselines":[{"y":44,"color":"#8659AB","label":"44","anchor":"end","below":false},{"y":24,"color":"#2E9C95","label":"24","anchor":"start","below":false},{"y":8,"color":"#9AA0B4","label":"8","anchor":"start","below":false}],"series":[{"key":"O","label":"EgoCraft","color":"#4572E7","width":3,"values":[56,56,60,76],"labels":true,"labelDy":-11}]},{"title":"叠三个碗","x":["25","50","75","100"],"ylim":[0,100],"yticks":[0,25,50,75,100],"ytickFmt":"{}%","baselines":[{"y":76,"color":"#8659AB","label":"76","anchor":"end","below":false},{"y":40,"color":"#2E9C95","label":"40","anchor":"start","below":false},{"y":4,"color":"#9AA0B4","label":"4","anchor":"start","below":true}],"series":[{"key":"O","label":"EgoCraft","color":"#4572E7","width":3,"values":[56,96,96,100],"labels":true,"labelDy":-11}]},{"title":"叠衣服","x":["25","50","75","100"],"ylim":[0,100],"yticks":[0,25,50,75,100],"ytickFmt":"{}%","baselines":[{"y":32,"color":"#8659AB","label":"32","anchor":"end","below":false},{"y":36,"color":"#2E9C95","label":"36","anchor":"start","below":false},{"y":0,"color":"#9AA0B4","label":"0","anchor":"start","below":true}],"series":[{"key":"O","label":"EgoCraft","color":"#4572E7","width":3,"values":[16,28,28,52],"labels":true,"labelDy":-11}]},{"title":"用工具清理桌面","x":["25","50","75","100"],"ylim":[0,100],"yticks":[0,25,50,75,100],"ytickFmt":"{}%","baselines":[{"y":16,"color":"#8659AB","label":"16","anchor":"end","below":false},{"y":52,"color":"#2E9C95","label":"52","anchor":"start","below":false},{"y":0,"color":"#9AA0B4","label":"0","anchor":"start","below":true}],"series":[{"key":"O","label":"EgoCraft","color":"#4572E7","width":3,"values":[8,16,40,76],"labels":true,"labelDy":-11}]}]}</script></figure>
+<div class="caption">每项任务 25 次试验的完整成功率。EgoCraft 分别用每任务 25–100 条示范后训练，虚线基线使用全部 100 条；所有模型训练步数相同。</div>
+<p class="finding">只用一半示范，EgoCraft 就超过了用 100 条示范的基线：50 条时 49%，π0.5 为 42%，OpenWAM 为 38%。</p>
+<p>在 100 条示范下，EgoCraft 的平均成功率达到 76%，较 π0.5 高出 34 个百分点，且性能曲线尚未饱和。两个基线的相对优劣随任务类型而变化：π0.5 在刚体操作任务上较优（叠三个碗 76%），OpenWAM 则在工具使用任务上较优（用工具清理桌面 52%）。相比之下，EgoCraft 在全部四项任务上均优于两个基线。</p>
+<figure class="pc-rollouts pc-reveal" id="fewshot-rollouts"><div class="ro-task"><div class="ro-head"><b>(a) 面包放进烤面包机</b><span class="ro-skill"><i style="background:#9C86D6"></i>插入</span></div><p class="ro-prompt">拿起面包，放进烤面包机。</p><div class="ro-frames"><img src="media/rollouts/fewshot-bread-00.webp?v=69" alt="面包放进烤面包机 · 第 1 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/fewshot-bread-01.webp?v=69" alt="面包放进烤面包机 · 第 2 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/fewshot-bread-02.webp?v=69" alt="面包放进烤面包机 · 第 3 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/fewshot-bread-03.webp?v=69" alt="面包放进烤面包机 · 第 4 帧" width="640" height="400" loading="lazy"></div></div><div class="ro-task"><div class="ro-head"><b>(b) 叠三个碗</b><span class="ro-skill"><i style="background:#C4B3ED"></i>稳定放置</span></div><p class="ro-prompt">把三个碗叠起来。</p><div class="ro-frames"><img src="media/rollouts/fewshot-bowls-00.webp?v=69" alt="叠三个碗 · 第 1 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/fewshot-bowls-01.webp?v=69" alt="叠三个碗 · 第 2 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/fewshot-bowls-02.webp?v=69" alt="叠三个碗 · 第 3 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/fewshot-bowls-03.webp?v=69" alt="叠三个碗 · 第 4 帧" width="640" height="400" loading="lazy"></div></div><div class="ro-task"><div class="ro-head"><b>(c) 叠衣服</b><span class="ro-skill"><i style="background:#9FB4F0"></i>柔性物体</span></div><p class="ro-prompt">叠好衣服，放进篮子。</p><div class="ro-frames"><img src="media/rollouts/fewshot-fold-00.webp?v=69" alt="叠衣服 · 第 1 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/fewshot-fold-01.webp?v=69" alt="叠衣服 · 第 2 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/fewshot-fold-02.webp?v=69" alt="叠衣服 · 第 3 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/fewshot-fold-03.webp?v=69" alt="叠衣服 · 第 4 帧" width="640" height="400" loading="lazy"></div></div><div class="ro-task"><div class="ro-head"><b>(d) 用工具清理桌面</b><span class="ro-skill"><i style="background:#6F8DEA"></i>工具使用</span></div><p class="ro-prompt">用簸箕清理桌面上的垃圾。</p><div class="ro-frames"><img src="media/rollouts/fewshot-clean-00.webp?v=69" alt="用工具清理桌面 · 第 1 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/fewshot-clean-01.webp?v=69" alt="用工具清理桌面 · 第 2 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/fewshot-clean-02.webp?v=69" alt="用工具清理桌面 · 第 3 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/fewshot-clean-03.webp?v=69" alt="用工具清理桌面 · 第 4 帧" width="640" height="400" loading="lazy"></div></div></figure>
+<div class="caption">四项少样本适配任务的代表性测试过程。每行依次为桌面初始状态和三个执行帧，G02 + SP-90D 夹爪。</div>
+<div class="vs-grid" style="--cols:2"><figure class="video-slot" data-src="media/posttrain/fewshot-bread.mp4?v=69" data-poster="media/posttrain/fewshot-bread.jpg?v=69"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>面包放进烤面包机</b><small>EgoCraft，100 条示范（76%）。</small></div></figure><figure class="video-slot" data-src="media/posttrain/fewshot-bowls.mp4?v=69" data-poster="media/posttrain/fewshot-bowls.jpg?v=69"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>叠三个碗</b><small>EgoCraft，仅 50 条示范（96%）。</small></div></figure><figure class="video-slot" data-src="media/posttrain/fewshot-fold.mp4?v=69" data-poster="media/posttrain/fewshot-fold.jpg?v=69"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>叠衣服放进篮子</b><small>EgoCraft，100 条示范（52%）。</small></div></figure><figure class="video-slot" data-src="media/posttrain/sweep-egocraft.mp4?v=69" data-poster="media/posttrain/sweep-egocraft.jpg?v=69"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>用工具清理桌面</b><small>EgoCraft（76%）对比 π0.5（16%）。</small></div></figure></div>
+</section>
+<section id="dex-manipulation">
+<h3 id="dex-title">灵巧操作</h3>
+<p>第一视角视频记录了人如何使用工具、如何双手协作。这些经验有多少能迁移到 20 自由度的机器人手上？</p>
+<figure class="pc-chart"><script type="application/json">{"type":"bars","groupLines":2,"shadeLast":true,"unit":"%","barWidth":26,"capKey":"caps","capLabel":"部分完成得分","series":[{"key":"O","label":"EgoCraft","color":"#4572E7","light":"#AFC8FA","text":"#305AD0","bold":true},{"key":"P","label":"π0.5","color":"#B3BACB","light":"#DFE3EE","text":"#61687E"}],"groups":["包子\n放进盆","擦白板","叠碗","夹包子\n进纸杯","收拾\n垃圾","扫垃圾","总体"],"metrics":[{"ymax":100,"yticks":[0,25,50,75,100],"tickUnit":"%","label":"","values":{"O":[88,80,84,60,68,48,71.3],"P":[40,8,72,0,60,8,31.3]},"caps":{"O":[88,90,84,72,72,50,76.0],"P":[40,16,74,38,62,8,39.7]}}],"note":"实色：完整成功率 · 浅色顶部：部分完成记半分 · 每项任务 25 次试验"}</script></figure>
+<div class="caption">六项 20 自由度 WUJI 灵巧手任务（扫垃圾使用 WUJI Hand 2），两个模型后训练步数相同。悬停柱子可查看两项指标。</div>
+<p class="finding">EgoCraft 在六项任务上全部领先：总体 71.3% 对 31.3%。其多出的 60 次成功中，有 43 次来自三项工具使用任务。</p>
+<div class="pc-stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<div class="pc-stat"><strong>87<small>%</small> <small style="color:#9aa0b4">vs</small> 41<small>%</small></strong><span>抓到扫帚后成功换手的比例（20/23 对 9/22）。两个模型抓到扫帚的次数相近，差别在于之后的动作。</span></div>
+<div class="pc-stat"><strong>15 <small style="color:#9aa0b4">vs</small> 0</strong><span>用夹子把包子放进纸杯的次数。π0.5 抓起夹子 19 次，却一次也没能夹起包子。</span></div>
+</div>
+<figure class="pc-rollouts pc-reveal" id="dex-rollouts"><div class="ro-task"><div class="ro-head"><b>(a) 包子放进盆</b><span class="ro-skill"><i style="background:#4572E7"></i>物体泛化</span></div><p class="ro-prompt">抓起包子，放进盆里。</p><div class="ro-frames"><img src="media/rollouts/dex-bun-basin-00.webp?v=69" alt="包子放进盆 · 第 1 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/dex-bun-basin-01.webp?v=69" alt="包子放进盆 · 第 2 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/dex-bun-basin-02.webp?v=69" alt="包子放进盆 · 第 3 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/dex-bun-basin-03.webp?v=69" alt="包子放进盆 · 第 4 帧" width="640" height="400" loading="lazy"></div></div><div class="ro-task"><div class="ro-head"><b>(b) 擦白板</b><span class="ro-skill"><i style="background:#6F8DEA"></i>工具使用</span></div><p class="ro-prompt">用板擦擦白板。</p><div class="ro-frames"><img src="media/rollouts/dex-wipe-board-00.webp?v=69" alt="擦白板 · 第 1 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/dex-wipe-board-01.webp?v=69" alt="擦白板 · 第 2 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/dex-wipe-board-02.webp?v=69" alt="擦白板 · 第 3 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/dex-wipe-board-03.webp?v=69" alt="擦白板 · 第 4 帧" width="640" height="400" loading="lazy"></div></div><div class="ro-task"><div class="ro-head"><b>(c) 叠碗</b><span class="ro-skill"><i style="background:#C4B3ED"></i>稳定放置</span></div><p class="ro-prompt">把三个碗叠起来。</p><div class="ro-frames"><img src="media/rollouts/dex-stack-bowls-00.webp?v=69" alt="叠碗 · 第 1 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/dex-stack-bowls-01.webp?v=69" alt="叠碗 · 第 2 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/dex-stack-bowls-02.webp?v=69" alt="叠碗 · 第 3 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/dex-stack-bowls-03.webp?v=69" alt="叠碗 · 第 4 帧" width="640" height="400" loading="lazy"></div></div><div class="ro-task"><div class="ro-head"><b>(d) 包子放进纸杯</b><span class="ro-skill"><i style="background:#6F8DEA"></i>工具使用</span></div><p class="ro-prompt">用夹子夹起包子，放进纸杯。</p><div class="ro-frames"><img src="media/rollouts/dex-bun-cup-00.webp?v=69" alt="包子放进纸杯 · 第 1 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/dex-bun-cup-01.webp?v=69" alt="包子放进纸杯 · 第 2 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/dex-bun-cup-02.webp?v=69" alt="包子放进纸杯 · 第 3 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/dex-bun-cup-03.webp?v=69" alt="包子放进纸杯 · 第 4 帧" width="640" height="400" loading="lazy"></div></div><div class="ro-task"><div class="ro-head"><b>(e) 收拾垃圾</b><span class="ro-skill"><i style="background:#4572E7"></i>物体泛化</span></div><p class="ro-prompt">捡起散落的垃圾，放进垃圾桶。</p><div class="ro-frames"><img src="media/rollouts/dex-tidy-trash-00.webp?v=69" alt="收拾垃圾 · 第 1 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/dex-tidy-trash-01.webp?v=69" alt="收拾垃圾 · 第 2 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/dex-tidy-trash-02.webp?v=69" alt="收拾垃圾 · 第 3 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/dex-tidy-trash-03.webp?v=69" alt="收拾垃圾 · 第 4 帧" width="640" height="400" loading="lazy"></div></div><div class="ro-task"><div class="ro-head"><b>(f) 扫垃圾</b><span class="ro-skill"><i style="background:#6F8DEA"></i>工具使用</span></div><p class="ro-prompt">把垃圾扫进簸箕，再倒进垃圾桶。</p><div class="ro-frames"><img src="media/rollouts/dex-sweep-trash-00.webp?v=69" alt="扫垃圾 · 第 1 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/dex-sweep-trash-01.webp?v=69" alt="扫垃圾 · 第 2 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/dex-sweep-trash-02.webp?v=69" alt="扫垃圾 · 第 3 帧" width="640" height="400" loading="lazy"><img src="media/rollouts/dex-sweep-trash-03.webp?v=69" alt="扫垃圾 · 第 4 帧" width="640" height="400" loading="lazy"></div></div></figure>
+<div class="caption">六项 20 自由度灵巧操作任务的代表性测试过程。每行依次为初始场景和三个执行帧，G02 + WUJI 灵巧手。</div>
+<div class="vs-grid" style="--cols:3"><figure class="video-slot" data-src="media/posttrain/dex-bun-basin.mp4?v=69" data-poster="media/posttrain/dex-bun-basin.jpg?v=69"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>包子放进盆</b><small>EgoCraft（88%）对比 π0.5（40%）。</small></div></figure><figure class="video-slot" data-src="media/posttrain/dex-whiteboard.mp4?v=69" data-poster="media/posttrain/dex-whiteboard.jpg?v=69"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>擦白板</b><small>EgoCraft（80%）对比 π0.5（8%）。</small></div></figure><figure class="video-slot" data-src="media/posttrain/dex-stack-bowls.mp4?v=69" data-poster="media/posttrain/dex-stack-bowls.jpg?v=69"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>叠碗</b><small>EgoCraft（84%）对比 π0.5（72%）。</small></div></figure><figure class="video-slot" data-src="media/posttrain/dex-bun-cup.mp4?v=69" data-poster="media/posttrain/dex-bun-cup.jpg?v=69"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>用夹子把包子放进纸杯</b><small>EgoCraft（60%）对比 π0.5（0%）。</small></div></figure><figure class="video-slot" data-src="media/posttrain/dex-tidy-trash.mp4?v=69" data-poster="media/posttrain/dex-tidy-trash.jpg?v=69"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>收拾垃圾</b><small>EgoCraft（68%）对比 π0.5（60%）。</small></div></figure><figure class="video-slot" data-src="media/posttrain/dex-wuji2-sweep.mp4?v=69" data-poster="media/posttrain/dex-wuji2-sweep.jpg?v=69"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>用扫帚和簸箕扫垃圾</b><small>WUJI Hand 2：EgoCraft（48%）对比 π0.5（8%）。</small></div></figure></div>
+</section>
+<section id="long-horizon">
+<h3 id="long-horizon-title">长程任务</h3>
+<p>长程任务中小误差会不断累积，让物体处于示范里从未出现过的位姿。每项任务只有一条指令，包含 8–9 个计分阶段；其中两项在机器人从未见过的场景中进行。</p>
+<figure class="pc-chart"><script type="application/json">{"type":"bars","groupLines":2,"shadeLast":true,"unit":"","barWidth":30,"capKey":"caps","capLabel":"阶段得分（0–100）","series":[{"key":"O","label":"EgoCraft","color":"#4572E7","light":"#AFC8FA","text":"#305AD0","bold":true},{"key":"P","label":"π0.5","color":"#B3BACB","light":"#DFE3EE","text":"#61687E"}],"groups":["清理\n桌面","收纳\n吹风机","书放上书架\n（新场景）","面包抹果酱\n（新场景）","总体"],"metrics":[{"label":"","ymax":100,"yticks":[0,25,50,75,100],"unit":"","values":{"O":[30,50,40,0,30],"P":[0,10,10,0,5]},"caps":{"O":[64.4,70,84.4,71.1,72.6],"P":[28.9,17.5,30,13.3,22.6]}}],"note":"实色：端到端成功率（%）· 浅色顶部：阶段得分 · 每项任务 10 次试验"}</script></figure>
+<div class="caption">G02 + SP-90D 夹爪上的四项长程任务，每项在一条指令下包含 8–9 个计分阶段。总体阶段得分为全部 35 个阶段的平均。</div>
+<p class="finding">EgoCraft 阶段得分 72.6 对 22.6，端到端成功率 30% 对 5%；平均连续完成 6.1 个阶段才首次失败，π0.5 只有 1.5 个。</p>
+<figure class="pc-chart"><script type="application/json">{"type":"bars","groupLines":2,"unit":"%","barWidth":18,"height":270,"series":[{"key":"O","label":"EgoCraft","color":"#4572E7","light":"#AFC8FA","text":"#305AD0","bold":true},{"key":"P","label":"π0.5","color":"#B3BACB","light":"#DFE3EE","text":"#61687E"}],"groups":["抓\n记号笔","插入\n笔筒","捡\n垃圾","扔进\n垃圾桶","抓\n笔筒","立起\n笔筒","抓\n鼠标","换手","摆正\n鼠标"],"metrics":[{"ymax":100,"yticks":[0,25,50,75,100],"tickUnit":"%","label":"清理桌面","groups":["抓\n记号笔","插入\n笔筒","捡\n垃圾","扔进\n垃圾桶","抓\n笔筒","立起\n笔筒","抓\n鼠标","换手","摆正\n鼠标"],"values":{"O":[100,90,70,70,60,60,50,40,40],"P":[60,0,80,80,10,10,10,10,0]}},{"ymax":100,"yticks":[0,25,50,75,100],"tickUnit":"%","label":"收纳吹风机","groups":["抓\n吹风机","抓\n电线","绕线","放下","开盒","放进\n盒子","摆正","合盖"],"values":{"O":[100,80,70,70,70,70,50,50],"P":[60,20,10,10,10,10,10,10]}},{"ymax":100,"yticks":[0,25,50,75,100],"tickUnit":"%","label":"书放上书架（新场景）","groups":["合上\n书","推书 1\n到边缘","抓取","换手","放上\n书 1","推书 2\n到边缘","抓取","换手","放上\n书 2"],"values":{"O":[100,100,100,100,100,80,80,60,40],"P":[90,50,50,20,20,10,10,10,10]}},{"ymax":100,"yticks":[0,25,50,75,100],"tickUnit":"%","label":"面包抹果酱（新场景）","groups":["抓\n面包","放进\n盘子","拿\n果酱瓶","拧开\n瓶盖","放下\n瓶盖","拿\n勺子","舀\n果酱","抹到\n面包","盖回\n瓶盖"],"values":{"O":[100,100,100,100,80,80,60,20,0],"P":[30,30,30,10,10,10,0,0,0]}}],"note":"10 次试验中完成各阶段的比例"}</script></figure>
+<div class="caption">逐阶段完成率，可在图上方切换任务。π0.5 通常在前几个阶段后就停下，EgoCraft 能持续串联技能。</div>
+<p>在新场景中，EgoCraft 在 10 次试验里全部放好第一本书，4 次放好两本；π0.5 只放好第一本书 2 次。果酱任务中，EgoCraft 10 次都能打开瓶盖，π0.5 只有 1 次。</p>
+<div class="vs-grid" style="--cols:2"><figure class="video-slot" data-src="media/posttrain/lh-tidy.mp4?v=69" data-poster="media/posttrain/lh-tidy.jpg?v=69"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>清理桌面</b><small>一镜到底的九个阶段：记号笔、垃圾、笔筒、鼠标。</small></div></figure><figure class="video-slot" data-src="media/posttrain/lh-dryer.mp4?v=69" data-poster="media/posttrain/lh-dryer.jpg?v=69"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>收纳吹风机</b><small>绕线、开盒、放入吹风机、合盖。</small></div></figure><figure class="video-slot" data-src="media/posttrain/lh-books.mp4?v=69" data-poster="media/posttrain/lh-books.jpg?v=69"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>书放上书架 · 新场景</b><small>在未见过的场景中把两本书放上书架。</small></div></figure><figure class="video-slot" data-src="media/posttrain/lh-jam.mp4?v=69" data-poster="media/posttrain/lh-jam.jpg?v=69"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>面包抹果酱 · 新场景</b><small>在未见过的场景中开瓶、舀果酱、抹到面包上。</small></div></figure></div>
+</section>
+<section id="scaling">
+<h3 id="scaling-title">验证损失随数据持续下降</h3>
+<figure class="pc-chart"><script type="application/json">{"type":"line","source":"scaling","text":{"titles":["(a) 动作损失","(b) 视觉损失","(c) VQA 损失"],"ylabels":["EEF MSE","DINO MSE","交叉熵（nats/token）"],"x":"预训练数据量（小时）","hours":"小时","measured":"验证损失（相邻 3 个 checkpoint 平均）","fit":"幂律拟合","ci":"95% 置信区间"}}</script></figure>
+<div class="caption">预训练数据从 3 万到 10 万小时时的留出集验证损失（双对数坐标）。悬停数据点可查看数值。</div>
+<p class="finding">三项目标都随预训练数据增长而改善：未来视觉预测沿清晰的幂律下降 22.1%，VQA 下降 9.1%，动作损失则更早饱和。</p>
+</section>
+</section>
+<section id="ablations"><span id="pretraining-ablations"></span><span id="ablation-studies"></span>
+<h2 id="ablations-title">什么起作用：消融实验</h2>
+<p>每组消融只改变一个设计。除特别说明外，任务在 G02 上进行，每项任务 25 次试验（5 个物体摆放位置 × 5 次）。</p>
+<section id="vision-only-ablation">
+<h3 id="vision-only-ablation-title">Q1　视觉预测能解锁无动作视频吗？</h3>
+<div class="pc-ood-wrap"><figure class="pc-ood"><div><video src="media/setup/ood-front.mp4?v=69" poster="media/setup/ood-front.jpg?v=69" width="496" height="826" muted autoplay loop playsinline preload="metadata"></video><span>正面</span></div><div><video src="media/setup/ood-side.mp4?v=69" poster="media/setup/ood-side.jpg?v=69" width="496" height="616" muted autoplay loop playsinline preload="metadata"></video><span>侧面</span></div></figure>
+<div class="caption">视觉 OOD 测试的正面与侧面视角：室内灯光调暗，机器人头顶装有旋转投影灯。</div></div>
+<p>未来视觉预测可能以两种方式帮助预训练：作为有动作标注数据上的辅助损失，或作为从缺少可用动作标注的额外第一视角视频中学习的途径。EgoCraft 同时用到这两者，因此我们用四个变体把它们分开：(i) 预训练和后训练都只用动作；(ii) 只用动作预训练，仅在后训练阶段加入视觉预测；(iii) 在同一批有标注数据上联合预训练动作与视觉；(iv) 在联合预训练的基础上再加入额外的无动作视频。</p>
+<p>每个变体在 G02 上测试四项任务（面包放进烤面包机、叠碗、扫垃圾、叠衣服），每项任务 25 次试验。所有策略都在标准光照下后训练，测试时调暗室内灯光，由机器人头顶的旋转投影灯在桌面、物体和夹爪上投下移动的彩色光斑，并加入背景杂物。</p>
+<figure class="pc-chart"><script type="application/json">{"type":"line","digits":0,"unit":"%","height":240,"rows":[[0,1],[2,3]],"legend":[{"key":"B2","label":"纯动作预训练 + 视觉 SFT","color":"#9EA4B8","dash":1},{"key":"B1","label":"纯动作","color":"#8E75CE","dash":1},{"key":"E","label":"视觉预训练","color":"#7FA0F0","dash":0},{"key":"C","label":"视觉预训练 + 无动作视频","color":"#2E5CE0","dash":0}],"panels":[{"title":"(a) 面包放进烤面包机","x":["抓取","放入"],"weight":0.95,"ylim":[0,100],"yticks":[0,25,50,75,100],"ylabel":"阶段进度（%）","series":[{"key":"B2","label":"纯动作预训练 + 视觉 SFT","color":"#9EA4B8","dash":"2 3","marker":"tri","width":1.8,"values":[64,20]},{"key":"B1","label":"纯动作","color":"#8E75CE","dash":"6 4","marker":"square","width":2,"values":[74,42]},{"key":"E","label":"视觉预训练","color":"#7FA0F0","marker":"diamond","width":2.2,"values":[96,48]},{"key":"C","label":"视觉预训练 + 无动作视频","color":"#2E5CE0","marker":"circle","width":3,"values":[100,70]}]},{"title":"(b) 叠碗","x":["左碗","右碗"],"weight":0.95,"ylim":[0,100],"yticks":[0,25,50,75,100],"ylabel":null,"series":[{"key":"B2","label":"纯动作预训练 + 视觉 SFT","color":"#9EA4B8","dash":"2 3","marker":"tri","width":1.8,"values":[36,24]},{"key":"B1","label":"纯动作","color":"#8E75CE","dash":"6 4","marker":"square","width":2,"values":[64,48]},{"key":"E","label":"视觉预训练","color":"#7FA0F0","marker":"diamond","width":2.2,"values":[52,48]},{"key":"C","label":"视觉预训练 + 无动作视频","color":"#2E5CE0","marker":"circle","width":3,"values":[92,62]}]},{"title":"(c) 扫垃圾","x":["拿扫帚","换手","拿簸箕","清扫","倒入"],"weight":1.75,"ylim":[0,100],"yticks":[0,25,50,75,100],"ylabel":"阶段进度（%）","series":[{"key":"B2","label":"纯动作预训练 + 视觉 SFT","color":"#9EA4B8","dash":"2 3","marker":"tri","width":1.8,"values":[64,56,56,32,12]},{"key":"B1","label":"纯动作","color":"#8E75CE","dash":"6 4","marker":"square","width":2,"values":[88,64,56,36,24]},{"key":"E","label":"视觉预训练","color":"#7FA0F0","marker":"diamond","width":2.2,"values":[96,88,88,62,20]},{"key":"C","label":"视觉预训练 + 无动作视频","color":"#2E5CE0","marker":"circle","width":3,"values":[100,76,76,50,24]}]},{"title":"(d) 叠衣服","x":["第一折","第二折","放置"],"weight":1.15,"ylim":[0,100],"yticks":[0,25,50,75,100],"ylabel":null,"series":[{"key":"B2","label":"纯动作预训练 + 视觉 SFT","color":"#9EA4B8","dash":"2 3","marker":"tri","width":1.8,"values":[68,22,4]},{"key":"B1","label":"纯动作","color":"#8E75CE","dash":"6 4","marker":"square","width":2,"values":[66,20,2]},{"key":"E","label":"视觉预训练","color":"#7FA0F0","marker":"diamond","width":2.2,"values":[62,22,0]},{"key":"C","label":"视觉预训练 + 无动作视频","color":"#2E5CE0","marker":"circle","width":3,"values":[58,18,0]}]}]}</script></figure>
+<div class="caption">视觉 OOD 下的分阶段进度，每项任务 25 次试验。悬停图例可单独查看某一变体。</div>
+<p class="finding">仅作为辅助损失，视觉预测几乎不改变端到端 OOD 成功率（25% 对 26%）；只在后训练阶段加入反而有害。</p>
+<figure class="pc-chart"><script type="application/json">{"type":"bars","groupLines":2,"shadeLast":true,"unit":"%","series":[{"key":"B2","label":"纯动作预训练 + 视觉 SFT","color":"#9EA4B8","bold":false},{"key":"B1","label":"纯动作","color":"#8E75CE","bold":false},{"key":"E","label":"视觉预训练","color":"#7FA0F0","bold":false},{"key":"C","label":"视觉预训练 + 无动作视频","color":"#2E5CE0","bold":true}],"groups":["面包放进\n烤面包机","叠碗","扫垃圾","叠衣服","总体"],"metrics":[{"ymax":100,"yticks":[0,25,50,75,100],"tickUnit":"%","label":"完整成功率","values":{"B2":[20,24,12,4,15],"B1":[32,48,24,0,26],"E":[36,48,16,0,25],"C":[64,60,16,0,35]}},{"ymax":100,"yticks":[0,25,50,75,100],"tickUnit":"%","label":"步骤完成度","values":{"B2":[42,30,44,31.3,36.8],"B1":[58,56,53.6,29.3,49.2],"E":[72,50,70.8,28,55.2],"C":[85,77,65.2,25.3,63.1]}}],"note":"每个模型每项任务 25 次试验（5 个摆放位置 × 5 次）"}</script></figure>
+<div class="caption">加入无动作视频混训后的视觉 OOD 评测。可切换完整成功率与步骤完成度。</div>
+<p class="finding">提升来自解锁额外的无动作视频：总体成功率升至 35%，面包放进烤面包机从 36% 升至 64%。</p>
+<p>在刚体任务（面包放进烤面包机、叠碗）上，混训在所有试验和摆放位置中都消除了零进度的起步失败。柔性物体和精细的末端控制仍然受限：叠衣服任务中没有变体能稳定完成最后的放置。</p>
+<div class="vs-grid" style="--cols:2"><figure class="video-slot" data-src="media/ood/bread-visual-cotrain.mp4?v=69" data-poster="media/ood/bread-visual-cotrain.jpg?v=69"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>面包放进烤面包机 · OOD 场景 · 加无动作视频</b><small>视觉预训练 + 无动作视频（64%）：在移动的彩色光斑下把面包插进槽口。</small></div></figure><figure class="video-slot" data-src="media/ood/bread-action-only.mp4?v=69" data-poster="media/ood/bread-action-only.jpg?v=69"><div class="vs-frame"><span class="vs-icon">▶</span><b>同一场景 · 纯动作基线</b><small>纯动作预训练（32%），相同摆放与光照：面包没能放进烤面包机。</small></div></figure></div>
+</section>
+<section id="vqa-ablation">
+<h3 id="vqa-ablation-title">Q2　具身问答混训有帮助吗？</h3>
+<p>三种起点、相同架构，在 GenieSim 3.0 上仅用动作监督，分别用 5000 条示范中的 10% 到 90% 微调。</p>
+<figure class="pc-box pc-vqat pc-reveal" id="vqa-table"><div class="gst-top"><span>使用 5000 条微调示范的比例</span><div class="pc-seg"><button type="button" aria-pressed="true">10%</button><button type="button" aria-pressed="false">30%</button><button type="button" aria-pressed="false">50%</button><button type="button" aria-pressed="false">70%</button><button type="button" aria-pressed="false">90%</button></div></div><div class="tm-scroll"><table class="gst"><thead><tr><th scope="col"></th><th scope="col" class="gst-a">A · 直接从 VLM</th><th scope="col" class="gst-b">B · 纯动作</th><th scope="col" class="gst-cc">C · 动作 + VQA</th><th scope="col">C − B</th></tr></thead><tbody><tr class="gst-grp"><th colspan="5" scope="rowgroup"><b>指令理解测试集</b><span>属性、逻辑与常识类指令</span></th></tr><tr data-v='[[10.0, 47.0, 73.0], [36.0, 73.0, 79.0], [57.0, 92.0, 89.0], [79.0, 82.0, 85.0], [76.0, 88.0, 92.0]]'><th scope="row">台球颜色</th><td><span class="gst-c" style="--w:10.0%">10.0</span></td><td><span class="gst-c" style="--w:47.0%">47.0</span></td><td><span class="gst-c best" style="--w:73.0%">73.0</span></td><td><span class="gst-d up">+26.0</span></td></tr><tr data-v='[[21.0, 64.0, 79.0], [43.0, 74.0, 78.0], [49.0, 67.0, 86.0], [74.0, 76.0, 88.0], [77.0, 86.0, 89.0]]'><th scope="row">积木颜色</th><td><span class="gst-c" style="--w:21.0%">21.0</span></td><td><span class="gst-c" style="--w:64.0%">64.0</span></td><td><span class="gst-c best" style="--w:79.0%">79.0</span></td><td><span class="gst-d up">+15.0</span></td></tr><tr data-v='[[14.0, 29.9, 43.0], [33.6, 70.1, 68.2], [26.2, 56.1, 62.6], [52.3, 78.5, 63.6], [60.7, 66.4, 72.0]]'><th scope="row">数字形积木</th><td><span class="gst-c" style="--w:14.0%">14.0</span></td><td><span class="gst-c" style="--w:29.9%">29.9</span></td><td><span class="gst-c best" style="--w:43.0%">43.0</span></td><td><span class="gst-d up">+13.1</span></td></tr><tr data-v='[[11.0, 16.0, 30.0], [19.0, 33.0, 41.0], [20.0, 29.0, 32.0], [30.0, 39.0, 46.0], [38.0, 41.0, 38.0]]'><th scope="row">积木形状</th><td><span class="gst-c" style="--w:11.0%">11.0</span></td><td><span class="gst-c" style="--w:16.0%">16.0</span></td><td><span class="gst-c best" style="--w:30.0%">30.0</span></td><td><span class="gst-d up">+14.0</span></td></tr><tr data-v='[[12.0, 46.0, 70.0], [48.0, 76.0, 74.0], [44.0, 72.0, 78.0], [78.0, 80.0, 88.0], [82.0, 82.0, 84.0]]'><th scope="row">积木大小</th><td><span class="gst-c" style="--w:12.0%">12.0</span></td><td><span class="gst-c" style="--w:46.0%">46.0</span></td><td><span class="gst-c best" style="--w:70.0%">70.0</span></td><td><span class="gst-d up">+24.0</span></td></tr><tr data-v='[[4.0, 24.0, 33.0], [22.0, 52.0, 46.0], [37.0, 50.0, 46.0], [41.0, 41.0, 44.0], [49.0, 49.0, 46.0]]'><th scope="row">常识推理</th><td><span class="gst-c" style="--w:4.0%">4.0</span></td><td><span class="gst-c" style="--w:24.0%">24.0</span></td><td><span class="gst-c best" style="--w:33.0%">33.0</span></td><td><span class="gst-d up">+9.0</span></td></tr><tr data-v='[[16.0, 44.0, 59.0], [44.0, 69.0, 69.0], [48.0, 69.0, 68.0], [68.0, 76.0, 70.0], [70.0, 72.0, 67.0]]'><th scope="row">逻辑“或”</th><td><span class="gst-c" style="--w:16.0%">16.0</span></td><td><span class="gst-c" style="--w:44.0%">44.0</span></td><td><span class="gst-c best" style="--w:59.0%">59.0</span></td><td><span class="gst-d up">+15.0</span></td></tr><tr data-v='[[18.0, 35.0, 46.0], [41.0, 63.0, 55.0], [49.0, 56.0, 58.0], [62.0, 57.0, 62.0], [58.0, 59.0, 54.0]]'><th scope="row">物体类别</th><td><span class="gst-c" style="--w:18.0%">18.0</span></td><td><span class="gst-c" style="--w:35.0%">35.0</span></td><td><span class="gst-c best" style="--w:46.0%">46.0</span></td><td><span class="gst-d up">+11.0</span></td></tr><tr data-v='[[15.0, 55.0, 63.0], [35.0, 79.0, 83.0], [57.0, 72.0, 66.0], [69.0, 76.0, 75.0], [68.0, 70.0, 78.0]]'><th scope="row">指定物体</th><td><span class="gst-c" style="--w:15.0%">15.0</span></td><td><span class="gst-c" style="--w:55.0%">55.0</span></td><td><span class="gst-c best" style="--w:63.0%">63.0</span></td><td><span class="gst-d up">+8.0</span></td></tr><tr data-v='[[0.0, 0.0, 0.0], [4.0, 0.0, 2.0], [2.0, 0.0, 0.0], [4.0, 2.0, 0.0], [10.0, 0.0, 0.0]]'><th scope="row">扶正物体</th><td><span class="gst-c" style="--w:0.0%">0.0</span></td><td><span class="gst-c" style="--w:0.0%">0.0</span></td><td><span class="gst-c" style="--w:0.0%">0.0</span></td><td><span class="gst-d eq">0.0</span></td></tr><tr class="gst-tot" data-v='[[12.8, 37.5, 51.2], [33.3, 61.3, 62.0], [40.6, 58.5, 60.7], [57.3, 63.1, 64.2], [60.3, 63.6, 64.3]]'><th scope="row">总体</th><td><span class="gst-c" style="--w:12.8%">12.8</span></td><td><span class="gst-c" style="--w:37.5%">37.5</span></td><td><span class="gst-c best" style="--w:51.2%">51.2</span></td><td><span class="gst-d up">+13.7</span></td></tr><tr class="gst-grp"><th colspan="5" scope="rowgroup"><b>鲁棒性测试集</b><span>场景与措辞扰动</span></th></tr><tr data-v='[[12.8, 33.2, 46.9], [36.4, 61.1, 54.8], [37.5, 55.4, 55.1], [52.3, 58.2, 58.0], [56.8, 61.1, 60.5]]'><th scope="row">背景</th><td><span class="gst-c" style="--w:12.8%">12.8</span></td><td><span class="gst-c" style="--w:33.2%">33.2</span></td><td><span class="gst-c best" style="--w:46.9%">46.9</span></td><td><span class="gst-d up">+13.7</span></td></tr><tr data-v='[[2.0, 12.5, 25.6], [7.1, 31.5, 32.7], [7.7, 25.9, 31.0], [25.3, 26.7, 31.8], [24.1, 26.1, 31.2]]'><th scope="row">相机位姿</th><td><span class="gst-c" style="--w:2.0%">2.0</span></td><td><span class="gst-c" style="--w:12.5%">12.5</span></td><td><span class="gst-c best" style="--w:25.6%">25.6</span></td><td><span class="gst-d up">+13.1</span></td></tr><tr data-v='[[3.1, 18.2, 23.9], [13.9, 28.1, 34.7], [9.9, 29.5, 27.6], [16.5, 33.8, 31.5], [21.3, 28.4, 33.2]]'><th scope="row">画质</th><td><span class="gst-c" style="--w:3.1%">3.1</span></td><td><span class="gst-c" style="--w:18.2%">18.2</span></td><td><span class="gst-c best" style="--w:23.9%">23.9</span></td><td><span class="gst-d up">+5.7</span></td></tr><tr data-v='[[8.5, 31.5, 48.3], [27.6, 64.8, 63.9], [36.6, 59.7, 62.2], [51.1, 58.5, 68.2], [54.0, 63.1, 69.0]]'><th scope="row">指令改写</th><td><span class="gst-c" style="--w:8.5%">8.5</span></td><td><span class="gst-c" style="--w:31.5%">31.5</span></td><td><span class="gst-c best" style="--w:48.3%">48.3</span></td><td><span class="gst-d up">+16.8</span></td></tr><tr data-v='[[4.0, 13.9, 22.7], [10.5, 30.4, 27.6], [13.1, 31.0, 28.1], [25.3, 31.5, 32.4], [27.8, 33.8, 31.2]]'><th scope="row">机器人初始位姿</th><td><span class="gst-c" style="--w:4.0%">4.0</span></td><td><span class="gst-c" style="--w:13.9%">13.9</span></td><td><span class="gst-c best" style="--w:22.7%">22.7</span></td><td><span class="gst-d up">+8.8</span></td></tr><tr class="gst-tot" data-v='[[6.1, 21.9, 33.5], [19.1, 43.2, 42.7], [21.0, 40.3, 40.8], [34.1, 41.8, 44.4], [36.8, 42.5, 45.1]]'><th scope="row">总体</th><td><span class="gst-c" style="--w:6.1%">6.1</span></td><td><span class="gst-c" style="--w:21.9%">21.9</span></td><td><span class="gst-c best" style="--w:33.5%">33.5</span></td><td><span class="gst-d up">+11.6</span></td></tr></tbody></table></div><figcaption>GenieSim 3.0 上仅用动作监督微调 3 个 epoch 后的端到端成功率（%）。A：直接从 VLM 开始，无具身预训练；B：纯动作预训练；C：动作 + 具身 VQA 预训练；B 与 C 使用同一份 10,000 小时数据。条形长度为成功率，粗体为每行最高。</figcaption></figure>
+<p class="finding">VQA 混训在下游数据稀缺时帮助最大：只用 10% 示范时，指令理解测试集成功率从 37.5% 升至 51.2%，鲁棒性测试集从 21.9% 升至 33.5%。</p>
+<p>提升最大的是按属性挑选物体的指令，例如台球颜色（47% → 73%）和积木大小（46% → 70%），以及换了说法的指令（31.5% → 48.3%）。随着示范增多，差距收窄到 2–3 个百分点。</p>
+</section>
+<section id="mano-ablation">
+<h3 id="mano-ablation-title">Q3　更精细的手部表示一定更好吗？</h3>
+<p>两个预训练模型：一个只监督腕部位姿，另一个额外监督手指关节；都在四项 WUJI 灵巧手任务上后训练。</p>
+<figure class="pc-chart"><script type="application/json">{"type":"bars","groupLines":2,"shadeLast":true,"unit":"%","barWidth":30,"series":[{"key":"W","label":"仅腕部位姿","color":"#4572E7","bold":true},{"key":"H","label":"腕部位姿 + 手指关节","color":"#C4B3ED"}],"groups":["包子\n放进盆","叠碗","插吸管","擦白板","总体"],"metrics":[{"ymax":100,"yticks":[0,25,50,75,100],"tickUnit":"%","label":"完整成功率","values":{"W":[44,44,4,0,23],"H":[24,24,0,0,12]}},{"ymax":100,"yticks":[0,25,50,75,100],"tickUnit":"%","label":"步骤完成度","values":{"W":[58,50,36,42,46.5],"H":[28,56,32,33,37.3]}}],"note":"G02 + WUJI 灵巧手 · 每项任务 25 次试验"}</script></figure>
+<div class="caption">手部表示消融。可切换完整成功率与步骤完成度。</div>
+<p>在叠碗任务上，加入手指监督的变体步骤完成度略高，但完整成功率只有 24%，仅腕部监督为 44%。因此我们默认采用腕部级监督。</p>
+</section>
+<section id="grading-ablation">
+<h3 id="grading-ablation-title">Q4　动作质量分级有多重要？</h3>
+<p>相同的人类视频、相同的训练配方。分级时只有高质量片段监督动作，其余只训练视觉；不分级时所有片段都同时监督两者。</p>
+<figure class="pc-chart"><script type="application/json">{"type":"bars","groupLines":2,"shadeLast":true,"unit":"%","barWidth":30,"capKey":"caps","capLabel":"部分完成得分","series":[{"key":"G","label":"使用质量分级","color":"#4572E7","light":"#AFC8FA","text":"#305AD0","bold":true},{"key":"N","label":"不分级（所有片段都监督动作）","color":"#B3BACB","light":"#DFE3EE","text":"#61687E"}],"groups":["积木\n放进盆","叠碗","面包放进\n烤面包机","挂杯子","总体"],"metrics":[{"ymax":100,"yticks":[0,25,50,75,100],"tickUnit":"%","label":"","values":{"G":[60,60,64,16,50],"N":[36,36,12,4,22]},"caps":{"G":[60,60,72,16,52],"N":[36,36,32,4,27]}}],"note":"实色：完整成功率 · 浅色顶部：部分完成得分 · 每项任务 25 次试验"}</script></figure>
+<div class="caption">G02 + SP-90D 夹爪上的动作质量分级消融，视频数据与训练配方完全相同。悬停柱子可查看两项指标。</div>
+<p class="finding">分级让完整成功率提高一倍以上（22% → 50%），每项任务都有提升。</p>
+<p>差距最大的是面包放进烤面包机（12% → 64%）：不分级时策略常停在半途、无法干净地完成，说明噪声动作标签损害了末端精度。</p>
+<div class="vs-grid" style="--cols:2"><figure class="video-slot" data-src="media/grading/bread-graded.mp4?v=69" data-poster="media/grading/bread-graded.jpg?v=69"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>面包放进烤面包机 · 使用分级</b><small>面包对准槽口一次插到底（该任务 64%）。</small></div></figure><figure class="video-slot" data-src="media/grading/bread-ungraded.mp4?v=69" data-poster="media/grading/bread-ungraded.jpg?v=69"><div class="vs-frame"><span class="vs-icon">▶</span><b>面包放进烤面包机 · 不分级</b><small>同一摆放：面包送到槽口后卡在上方，始终插不进去（12%）。</small></div></figure></div>
+</section>
+<section id="joint-pretrain-ablation">
+<h3 id="joint-pretrain-ablation-title">Q5　人–机预训练：联合还是分阶段？</h3>
+<p>四种预训练方式：仅 ego、仅真机、分阶段（先 ego 后真机）和联合（ego 与真机等比例混合）。</p>
+<figure class="pc-chart"><script type="application/json">{"type":"bars","groupLines":2,"shadeLast":true,"unit":"%","barWidth":22,"capKey":"caps","capLabel":"步骤完成度","series":[{"key":"J","label":"联合预训练（本文）","color":"#4572E7","light":"#AFC8FA","text":"#305AD0","bold":true},{"key":"E","label":"仅 ego","color":"#B6A3E6","light":"#E5DDF8","text":"#6F59AE"},{"key":"R","label":"仅真机","color":"#74B2D4","light":"#D3E9F5","text":"#3C7D9F"},{"key":"S","label":"分阶段","color":"#B3BACB","light":"#DFE3EE","text":"#61687E"}],"groups":["面包放进\n烤面包机","叠碗","扫垃圾","叠衣服","总体"],"metrics":[{"ymax":100,"yticks":[0,25,50,75,100],"tickUnit":"%","label":"","values":{"J":[40,100,32,24,49],"E":[32,100,4,0,34],"R":[16,92,24,8,35],"S":[12,80,12,12,29]},"caps":{"J":[78,100,74.8,64,79.2],"E":[70,100,38.8,37.3,61.5],"R":[46,96,52,53.3,61.8],"S":[18,80,48.8,49.3,49]}}],"note":"实色：完整成功率 · 浅色顶部：步骤完成度 · 每项任务 25 次试验"}</script></figure>
+<div class="caption">G02 + SP-90D 夹爪上的人–机预训练组织方式对比。悬停柱子可查看两项指标。</div>
+<p class="finding">联合预训练在每项任务上都领先：完整成功率 49%，步骤完成度 79.2%，且没有起步失败。</p>
+<p>仅 ego 擅长面包放进烤面包机和叠碗，但在更长的扫垃圾和叠衣服上吃力；仅真机正好相反。联合训练兼得两者之长，而分阶段训练跌到 29%，比任一单源都差。</p>
+<div class="vs-grid" style="--cols:2"><figure class="video-slot" data-src="media/joint/bread-joint.mp4?v=69" data-poster="media/joint/bread-joint.jpg?v=69"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>面包放进烤面包机 · 联合预训练</b><small>ego + 真机联合预训练（40%）：抓起面包并插进槽口。</small></div></figure><figure class="video-slot" data-src="media/joint/bread-staged.mp4?v=69" data-poster="media/joint/bread-staged.jpg?v=69"><div class="vs-frame"><span class="vs-icon">▶</span><b>面包放进烤面包机 · 分阶段预训练</b><small>同一摆放：分阶段模型始终没抓起面包，典型的起步失败（12%）。</small></div></figure></div>
+</section>
+<section id="post-training-ego">
+<h3 id="post-training-ego-title">Q6　后训练还需要第一视角数据吗？</h3>
+<p>后训练通常只用机器人示范。这里把 ego : 真机 比例从 1:5 扫到 5:1，并与纯真机微调对比。</p>
+<figure class="pc-chart"><script type="application/json">{"type":"line","digits":1,"unit":"%","height":250,"legend":[{"label":"完整成功率","color":"#4572E7","marker":"dot"},{"label":"步骤完成度","color":"#8659AB","marker":"dot"},{"label":"纯真机微调","color":"#6A7088","dash":1}],"panels":[{"title":"(a) 抓取放置","x":["1:5","1:2","1:1","2:1","5:1"],"boldX":2,"ylim":[20,104],"yticks":[20,40,60,80,100],"xlabel":"Ego : 真机 混合比例","baselines":[{"y":44,"color":"#4572E7","label":"纯真机 44","anchor":"start","below":true},{"y":58.7,"color":"#8659AB","label":"纯真机 58.7"}],"series":[{"key":"sr","label":"完整成功率","color":"#4572E7","values":[56,56,84,36,36],"smooth":true,"labels":true,"labelDy":17},{"key":"st","label":"步骤完成度","color":"#8659AB","marker":"ring","values":[75.3,74.7,86.7,53.3,46.7],"smooth":true,"labels":true,"labelDy":-10,"labelOffsets":[-10,-10,-10,18,18]}]},{"title":"(b) 倒水","x":["1:5","1:2","1:1","2:1","5:1"],"boldX":2,"ylim":[70,100],"yticks":[70,80,90,100],"xlabel":"Ego : 真机 混合比例","baselines":[{"y":88,"color":"#4572E7","label":"纯真机 88","anchor":"start","below":true},{"y":92,"color":"#8659AB","label":"纯真机 92"}],"series":[{"key":"sr","label":"完整成功率","color":"#4572E7","values":[76,80,88,80,84],"smooth":true,"labels":true,"labelDy":17},{"key":"st","label":"步骤完成度","color":"#8659AB","marker":"ring","values":[91.3,90.7,92,89.3,89.3],"smooth":true,"labels":true,"labelDy":-10,"labelOffsets":[-10,-10,-10,18,18]}]}]}</script></figure>
+<div class="caption">后训练中 ego : 真机 混合比例的影响，每项任务 25 次试验。虚线为纯真机微调。</div>
+<p class="finding">需要，但要比例均衡：表现在 1:1 时最好，抓取放置成功率从 44% 升到 84%。</p>
+<p>人类数据过多会稀释机器人监督：5:1 时抓取放置跌到 36%，低于纯真机。混入 ego 数据还能让策略在机器人起始位姿偏移时保持稳健：</p>
+<span id="post-training-gains"></span>
+<figure class="pc-pose" id="pose-figure"><script type="application/json">{"w": 786, "h": 521, "poses": {"nominal": {"a": 0.0, "x": 0.0, "y": 0.0}, "up": {"a": 2.547, "x": 3.53, "y": -43.71}, "down": {"a": -2.055, "x": -1.65, "y": 39.61}, "fwd": {"a": 2.082, "x": 31.11, "y": -1.33}, "back": {"a": -0.051, "x": -24.26, "y": -7.75}}, "src": {"nominal": "media/setup/pose/nominal.webp?v=69", "up": "media/setup/pose/up.webp?v=69", "down": "media/setup/pose/down.webp?v=69", "fwd": "media/setup/pose/fwd.webp?v=69", "back": "media/setup/pose/back.webp?v=69"}}</script><div class="pc-seg"><button type="button" data-pose="nominal" aria-pressed="true">标准位姿</button><button type="button" data-pose="up" aria-pressed="false">躯干升高 7 cm</button><button type="button" data-pose="down" aria-pressed="false">躯干降低 7 cm</button><button type="button" data-pose="fwd" aria-pressed="false">前倾 7°</button><button type="button" data-pose="back" aria-pressed="false">后仰 7°</button></div><svg viewBox="0 0 786 521" role="img" aria-label="机器人起始位姿"><defs><filter id="ppSil" color-interpolation-filters="sRGB"><feFlood flood-color="#4572E7"/><feComposite in2="SourceAlpha" operator="in"/></filter></defs><g class="pp-ghosts"><image class="pp-g" data-k="up" href="media/setup/pose/up.webp?v=69" width="786" height="521" filter="url(#ppSil)"/><image class="pp-g" data-k="down" href="media/setup/pose/down.webp?v=69" width="786" height="521" filter="url(#ppSil)"/><image class="pp-g" data-k="fwd" href="media/setup/pose/fwd.webp?v=69" width="786" height="521" filter="url(#ppSil)"/><image class="pp-g" data-k="back" href="media/setup/pose/back.webp?v=69" width="786" height="521" filter="url(#ppSil)"/></g><image class="pp-a" href="media/setup/pose/nominal.webp?v=69" width="786" height="521"/><image class="pp-b" href="media/setup/pose/nominal.webp?v=69" width="786" height="521" opacity="0"/><image class="pp-table" href="media/setup/pose/table.webp?v=69" width="786" height="521"/></svg></figure>
+<div class="caption">海绵抓放的四种扰动起始位姿：躯干高度 ±7 cm、躯干俯仰 ±7°。剪影标出各个位姿，机器人从标准位姿依次移动到每一个。</div>
+<figure class="pc-chart"><script type="application/json">{"type":"bars","digits":0,"unit":"%","barWidth":34,"height":260,"width":560,"series":[{"key":"M","label":"混入 ego 的后训练","color":"#4572E7","bold":true},{"key":"R","label":"纯真机后训练","color":"#B3BACB"}],"groups":["高度（±7 cm）","俯仰（±7°）","总体"],"shadeLast":true,"metrics":[{"ymax":100,"yticks":[0,25,50,75,100],"tickUnit":"%","label":"抓取放置（海绵）","values":{"M":[100,50,75],"R":[70,50,60]}},{"ymax":100,"yticks":[0,25,50,75,100],"tickUnit":"%","label":"倒水（瓶子）","values":{"M":[80,80,80],"R":[20,50,35]}}],"note":"完整成功率 · 每个扰动维度 10 次，总体 20 次"}</script></figure>
+<div class="caption">机器人从扰动后的初始位姿出发时的完整成功率。可在图上方切换任务。</div>
+<p class="finding">在躯干高度（±7 cm）和俯仰（±7°）扰动下，1:1 混入 ego 的策略 40 次中成功 31 次（77.5%），纯真机微调为 19 次（47.5%）；倒水成功率翻倍有余，从 35% 升到 80%。</p>
+</section>
+</section>
+<section id="leaderboards">
+<h2 id="leaderboards-title">附录　公开仿真榜单</h2>
+<p>把预训练模型在各基准的官方训练数据上仅用动作监督微调。EgoCraft 在两个榜单上均排名第一：RoboCasa-GR1-Tabletop（带灵巧手的人形机器人）<strong>87.08%</strong>，RoboCasa365 50 任务基准（移动操作）<strong>58.56%</strong>，且在 RoboCasa365 的三组任务（包括未见过的技能组合）上全部领先。点击表格行可切换。</p>
+<style>
+#table-6 tbody tr{cursor:pointer}
+#table-6 tbody tr.lb-active td{background:#f3f6ff}
+#table-6 tbody tr.lb-active td:first-child{box-shadow:inset 2.5px 0 0 var(--primary,#4572E7)}
+.lb-panel{display:none}
+.lb-panel.lb-show{display:block;animation:lbSwap .5s cubic-bezier(.22,.61,.36,1)}
+@keyframes lbSwap{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#leaderboards :is(#table-6a,#table-6b) :is(th,td):nth-child(n+4){text-align:right;white-space:nowrap}
+#leaderboards tr.lb-ours td{border-top:1px solid #aab4e0;background:#eaf0fe;font-weight:650}
+#leaderboards tr.lb-ours td:first-child{color:#2f4fd0}
+</style>
+<div class="table-scroll" id="table-6"><table><caption><strong>表 A1</strong> EgoCraft 在两个公开仿真榜单上的结果</caption>
+<thead><tr><th>榜单</th><th>总体成功率</th><th>排名</th></tr></thead>
+<tbody>
+<tr data-lb="gr1" class="lb-active" tabindex="0"><td>RoboCasa-GR1-Tabletop</td><td class="pair-high">87.08%</td><td class="pair-high"><strong>第 1</strong></td></tr>
+<tr data-lb="rc365" tabindex="0"><td>RoboCasa365</td><td class="pair-high">58.56%</td><td class="pair-high"><strong>第 1</strong></td></tr>
+</tbody></table></div>
+<div class="lb-panels">
+<div class="lb-panel lb-show" id="lb-gr1">
+<div class="table-scroll" id="table-6a"><table><caption><strong>表 A1a</strong> RoboCasa-GR1-Tabletop 成功率（%），24 项任务 × 50 回合</caption>
+<thead><tr><th>方法</th><th>出处</th><th>类型</th><th>铰接物体</th><th>物体重排</th><th>总体 ↑</th></tr></thead>
+<tbody>
+<tr><td>GR00T N1.6</td><td>arXiv'25</td><td>VLA</td><td>24.17</td><td>55.43</td><td>47.60</td></tr><tr><td>SOMA</td><td>ICML'26</td><td>VLA</td><td>—</td><td>—</td><td>52.00</td></tr><tr><td>LDA-1B</td><td>RSS'26</td><td>WAM</td><td>56.33</td><td>55.06</td><td>55.38</td></tr><tr><td>CoRE-VLA</td><td>CoRL'26</td><td>VLA</td><td>—</td><td>—</td><td>56.50</td></tr><tr><td>IntentVLA</td><td>EMNLP'26</td><td>VLA</td><td>59.70</td><td>56.10</td><td>57.00</td></tr><tr><td>ABot-M0</td><td>arXiv'26</td><td>VLA</td><td>61.67</td><td>57.11</td><td>58.30</td></tr><tr><td>OpenWAM-α</td><td>arXiv'26</td><td>WAM</td><td>—</td><td>—</td><td>60.50</td></tr><tr><td>JoyAI-RA</td><td>arXiv'26</td><td>VLA</td><td>71.67</td><td>60.33</td><td>63.20</td></tr><tr><td>ACE-Ego-0</td><td>arXiv'26</td><td>VLA</td><td>59.00</td><td>77.44</td><td>72.83</td></tr><tr><td>WALA</td><td>arXiv'26</td><td>WAM</td><td><strong>80.33</strong></td><td>73.44</td><td>75.17</td></tr><tr><td>CF-WAM</td><td>arXiv'26</td><td>WAM</td><td>75.00</td><td>85.00</td><td>82.50</td></tr><tr><td>WorldBridge</td><td>arXiv'26</td><td>WAM</td><td>—</td><td>—</td><td>82.75</td></tr><tr><td>R²-WAM</td><td>arXiv'26</td><td>WAM</td><td>79.67</td><td>86.33</td><td>84.67</td></tr>
+<tr class="lb-ours"><td>EgoCraft (ours)</td><td>—</td><td>VLA</td><td>78.67</td><td><strong>89.89</strong></td><td><strong>87.08</strong></td></tr>
+</tbody></table></div>
+</div>
+<div class="lb-panel" id="lb-rc365">
+<div class="table-scroll" id="table-6b"><table><caption><strong>表 A1b</strong> RoboCasa365 50 任务基准成功率（%），每任务 50 回合</caption>
+<thead><tr><th>方法</th><th>出处</th><th>类型</th><th>Atomic-Seen</th><th>Composite-Seen</th><th>Composite-Unseen</th><th>总体 ↑</th></tr></thead>
+<tbody>
+<tr><td>Diffusion Policy</td><td>RSS'23</td><td>Visuomotor</td><td>15.70</td><td>0.20</td><td>1.30</td><td>6.10</td></tr><tr><td>π0</td><td>RSS'25</td><td>VLA</td><td>34.60</td><td>6.10</td><td>1.10</td><td>14.80</td></tr><tr><td>π0.5</td><td>CoRL'25</td><td>VLA</td><td>39.60</td><td>7.10</td><td>1.20</td><td>16.90</td></tr><tr><td>GigaWorld-Policy 0.1</td><td>ECCV'26</td><td>WAM</td><td>44.40</td><td>11.80</td><td>2.90</td><td>20.70</td></tr><tr><td>GR00T N1.6</td><td>arXiv'25</td><td>VLA</td><td>51.10</td><td>9.40</td><td>1.70</td><td>21.90</td></tr><tr><td>GR00T N1.5</td><td>arXiv'25</td><td>VLA</td><td>50.70</td><td>14.80</td><td>2.70</td><td>23.90</td></tr><tr><td>OpenWAM-α</td><td>arXiv'26</td><td>WAM</td><td>69.70</td><td>32.10</td><td>8.90</td><td>38.20</td></tr><tr><td>ABot-M0.5</td><td>arXiv'26</td><td>WAM</td><td>75.60</td><td>37.70</td><td>3.30</td><td>40.30</td></tr><tr><td>ABot-M0.6</td><td>arXiv'26</td><td>VLA</td><td>79.40</td><td>48.30</td><td>7.90</td><td>46.60</td></tr><tr><td>PatchWAM</td><td>arXiv'26</td><td>WAM</td><td>78.70</td><td>46.40</td><td>13.80</td><td>47.60</td></tr><tr><td>ProWAM</td><td>arXiv'26</td><td>WAM</td><td>76.00</td><td>46.50</td><td>18.20</td><td>48.10</td></tr><tr><td>Meituan-Robotics-0</td><td>arXiv'26</td><td>VLA</td><td>77.30</td><td>57.80</td><td>27.10</td><td>55.00</td></tr><tr><td>Xiaomi-Robotics-1</td><td>arXiv'26</td><td>VLA</td><td>80.20</td><td>57.10</td><td>32.10</td><td>57.40</td></tr>
+<tr class="lb-ours"><td>EgoCraft (ours)</td><td>—</td><td>VLA</td><td><strong>81.44</strong></td><td><strong>58.88</strong></td><td><strong>32.50</strong></td><td><strong>58.56</strong></td></tr>
+</tbody></table></div>
+</div>
+</div>
+</section>
+<script>
+(function(){
+  var rows=[].slice.call(document.querySelectorAll('#table-6 tbody tr[data-lb]'));
+  var panels=[].slice.call(document.querySelectorAll('.lb-panel'));
+  function show(id){
+    rows.forEach(function(r){r.classList.toggle('lb-active',r.dataset.lb===id)});
+    panels.forEach(function(p){p.classList.toggle('lb-show',p.id==='lb-'+id)});
+  }
+  rows.forEach(function(r){
+    function go(){
+      show(r.dataset.lb);
+      var p=document.getElementById('lb-'+r.dataset.lb);
+      if(p){var b=p.getBoundingClientRect();if(b.top<76||b.top>innerHeight*0.6)p.scrollIntoView({behavior:'smooth',block:'start'})}
+    }
+    r.addEventListener('click',go);
+    r.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+  });
+})();
+</script>
+<section id="citation">
+<h2 id="bibtex">引用</h2>
+<p>EgoCraft 技术报告发布于 <a style="color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:default">arXiv</a>（链接待更新）。如果本工作对您有帮助，请引用：</p>
+<pre class="bib">@misc{egocraft2026,
+  title  = {EgoCraft: A Recipe for Turning Human Experience into Robot Skills},
+  author = {Huang, Yan and Zhong, Linqing and Zhao, Yang and Wang, Yingqiao and
+            Zhang, Xinyue and Xu, Yuan and Xiong, Ziyu and Wan, Renxue and
+            Niyazi, Aogelijiang and Liu, Dan and Lyu, Daizhen and Ye, Lianjin and
+            Hou, Zhiwen and Jiang, Bowen and Yu, Kunyu and Ren, Guanghui and
+            Wu, Jing and Ding, Wenbo and Yao, Maoqing},
+  year   = {2026},
+  note   = {Technical Report}
+}</pre>
+</section>
+</article>
+<aside class="toc" id="contents"><div class="t" id="toc-title">目录</div>
+<nav aria-labelledby="toc-title">
+  <ul>
+    <li><a href="#abstract-title">概览</a></li>
+    <li><a href="#data-engine-title">数据引擎</a>
+      <ul>
+        <li><a href="#data-sources">数据来源</a></li>
+        <li><a href="#unified-repr-title">统一动作空间</a></li>
+        <li><a href="#data-pipeline-title">质量分级</a></li>
+      </ul>
+    </li>
+    <li><a href="#model-title">模型</a>
+      <ul>
+        <li><a href="#routing-title">样本路由</a></li>
+      </ul>
+    </li>
+    <li><a href="#capabilities-title">零样本能力</a>
+      <ul>
+        <li><a href="#taxonomy-title">八类能力</a></li>
+        <li><a href="#s6-title">随数据增长</a></li>
+      </ul>
+    </li>
+    <li><a href="#posttrain-eval-title">后训练</a>
+      <ul>
+        <li><a href="#few-shot-title">少样本适配</a></li>
+        <li><a href="#dex-title">灵巧操作</a></li>
+        <li><a href="#long-horizon-title">长程任务</a></li>
+        <li><a href="#scaling-title">损失 scaling</a></li>
+      </ul>
+    </li>
+    <li><a href="#ablations-title">消融实验</a>
+      <ul>
+        <li><a href="#vision-only-ablation-title">Q1 无动作视频</a></li>
+        <li><a href="#vqa-ablation-title">Q2 具身问答</a></li>
+        <li><a href="#mano-ablation-title">Q3 手部表示</a></li>
+        <li><a href="#grading-ablation-title">Q4 质量分级</a></li>
+        <li><a href="#joint-pretrain-ablation-title">Q5 联合与分阶段</a></li>
+        <li><a href="#post-training-ego-title">Q6 后训练混入 ego</a></li>
+      </ul>
+    </li>
+    <li><a href="#leaderboards-title">附录：公开榜单</a></li>
+    <li><a href="#bibtex">引用</a></li>
+  </ul>
+</nav>
+</aside>
+</div>
+</div>
+
+
+<script>
+(function(){var hd=document.querySelector('header'),hero=document.querySelector('.hero');
+var nl=[...hd.querySelectorAll('ul a[href^="#"]')],ns=nl.map(function(a){return document.getElementById(a.hash.slice(1));});
+function f(){hd.classList.toggle('scrolled',window.scrollY>hero.offsetHeight-68);
+var y=hd.offsetHeight+40,k=-1;ns.forEach(function(s,i){if(s&&s.getBoundingClientRect().top<=y)k=i;});
+if(k>=0&&innerHeight+scrollY>=document.documentElement.scrollHeight-2)k=nl.length-1;
+nl.forEach(function(a,i){if(i===k)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});}
+window.addEventListener('scroll',f,{passive:true});f();})();
+</script>
+<script>
+(() => {
+  const links = [...document.querySelectorAll('.toc nav a')];
+  const targets = links.map(link => document.getElementById(link.hash.slice(1)));
+  const header = document.querySelector('header');
+  const foldParents = [...document.querySelectorAll('.toc nav li')].filter(li => li.querySelector(':scope > ul'));
+  // Precompute each link's ancestor fold chain once, so scrolling does no DOM walks.
+  const chainOf = new Map(links.map(link => {
+    const chain = [];
+    let li = link.closest('li');
+    while (li) {
+      chain.push(li);
+      li = li.parentElement.closest('li');
+    }
+    return [link, chain];
+  }));
+  const openChain = link => {
+    (chainOf.get(link) || []).forEach(li => li.classList.add('is-open'));
+  };
+  let scheduled = false, lastIndex = -2;
+  function update() {
+    scheduled = false;
+    const top = header.offsetHeight + 40;
+    let index = -1;
+    for (let i = targets.length - 1; i >= 0; i--) {
+      const t = targets[i];
+      if (t && t.getBoundingClientRect().top <= top) { index = i; break; }
+    }
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) index = links.length - 1;
+    if (index === lastIndex) return;   // nothing changed: skip DOM writes entirely
+    lastIndex = index;
+    links.forEach((link, i) => {
+      if (i === index) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    const active = index >= 0 ? links[index] : null;
+    foldParents.forEach(li => li.classList.toggle('is-open', !!(active && (chainOf.get(active) || []).includes(li))));
+  }
+  function schedule() {
+    if (!scheduled) requestAnimationFrame(update);
+    scheduled = true;
+  }
+  foldParents.forEach(li => {
+    const link = li.querySelector(':scope > a');
+    if (!link) return;
+    link.addEventListener('click', () => {
+      foldParents.forEach(other => {
+        if (other !== li && !li.contains(other) && !other.contains(li)) other.classList.remove('is-open');
+      });
+      openChain(link);
+      lastIndex = -2;   // let the scroll handler settle afterwards
+      schedule();
+    });
+  });
+  window.addEventListener('scroll', schedule, {passive: true});
+  window.addEventListener('resize', schedule);
+  window.addEventListener('load', schedule);
+  update();
+})();
+</script>
+<script src="task-radar.js?v=model-highlight-1"></script>
+<script src="result-bars.js?v=paired-metrics"></script>
+<script src="training-stage-reveal.js?v=stable-bars"></script>
+<script src="site-ux.js?v=3"></script>
+<script src="reading-position.js?v=2"></script>
+<script>
+for(const chart of document.querySelectorAll('.vqa-panel')){
+  function play(){chart.classList.remove('vqa-play');void chart.offsetWidth;chart.classList.add('vqa-play')}
+  const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){play();observer.disconnect()}});
+  observer.observe(chart);
+  chart.querySelector('button').addEventListener('click',play);
+  const output=chart.querySelector('output');
+  for(const point of chart.querySelectorAll('[data-value]')){
+    for(const event of ['pointerenter','focus','click'])point.addEventListener(event,()=>{output.textContent=point.dataset.value});
+  }
+}
+</script>
+<script src="paper-data.js?v=3"></script>
+<script src="paper-charts.js?v=69"></script>
+<script src="hero-ego.js?v=4"></script>
+</body>
+</html>

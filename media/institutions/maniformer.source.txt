@@ -1,0 +1,5 @@
+Maniformer (觅蜂科技) bilingual logo
+Source page: https://www.maniformer.net/
+Official source asset: https://open-web-sahnghai-ali-oss.agibot.com/maniformer-website/assets/images/logo.webp
+Downloaded: 2026-12-05
+The SVG embeds the official transparent WebP. It preserves the orange bee and uses the original text alpha mask with a dark gray fill (#333333) for legibility on a light background. The viewBox trims empty margins. No text or shapes were redrawn.

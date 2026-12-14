@@ -1,0 +1,2 @@
+Frames copied from overleaf/figures/frames/fewshot-*.jpg (same files as Figure fig:fewshot-rollouts), converted to webp q82.
+dex-*.webp: overleaf/figures/frames/dex-*.jpg (Figure fig:wuji-rollouts), webp q82.

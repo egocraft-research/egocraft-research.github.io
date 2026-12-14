@@ -1,0 +1,2 @@
+bread-joint <- 06_posttraining/01_few_shot/测试叠毛巾_面包机_叠碗_Xcfnsd/videos/面包机_1_1_r003_c05_c7f25de3e7.mp4 (speed 1x)
+bread-staged <- 06_posttraining/01_few_shot/测试叠毛巾_面包机_叠碗_Xcfnsd/videos/面包机_两阶段_r003_c05_a786b111d4.mp4 (speed 1x)
