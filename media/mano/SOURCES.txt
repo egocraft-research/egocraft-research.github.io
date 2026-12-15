@@ -1,0 +1,4 @@
+mego-kitchen.mp4 <- MEGO 195/freebatch/task_17120/dataset_296285 episode 0 frames 330-690 at 60fps, playback 15fps. Kitchen food preparation. head_stereo_left with recorded MANO 21 keypoints.
+mego-beads.mp4 <- MEGO 196/freebatch/task_12270/dataset_297746 episode 0 frames 2310-2670 at 60fps, playback 15fps. Handmade beaded jewelry. head_stereo_left with recorded MANO 21 keypoints.
+mego-room.mp4 <- MEGO 197/freebatch/task_14000/dataset_298525 episode 0 frames 0-360 at 60fps, playback 15fps. Wipe and tidy up the room. head_stereo_left with recorded MANO 21 keypoints.
+Blue = left hand, green = right hand. 21 MANO keypoints from hand_state, projected with the head-camera pose into head_stereo_left.
