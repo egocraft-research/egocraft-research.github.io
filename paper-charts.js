@@ -874,7 +874,11 @@
       v.currentTime = time;
       show(time);
     };
-    v.addEventListener('timeupdate', () => { if (!drag) show(v.currentTime); });
+    v.addEventListener('timeupdate', () => {
+      if (drag) return;
+      if (v.currentTime >= dur) v.currentTime = 0;
+      show(v.currentTime);
+    });
     bar.addEventListener('pointerdown', e => {
       drag = true; resume = !v.paused; v.pause();
       bar.setPointerCapture(e.pointerId); seek(e);
