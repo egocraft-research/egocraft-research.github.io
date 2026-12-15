@@ -1,4 +1,8 @@
-mego-kitchen.mp4 <- /mnt/public/public/research_haidong_kpfs/Data/Ego_dataset/delivery_project_mego/195/freebatch/task_17120/dataset_296285 episode 0 frames 540-900 @ 60fps shown at 15fps. Kitchen food preparation. head_stereo_left. MANO mesh /mnt/huangyan/models/mano/MANO_LEFT.pkl and MANO_RIGHT.pkl, aligned to hand_state joints.
-mego-fold.mp4 <- /mnt/public/public/research_haidong_kpfs/Data/Ego_dataset/delivery_project_mego/194/freebatch/task_12091/dataset_295381 episode 0 frames 1400-1592 @ 60fps shown at 15fps. Fold clothes. head_stereo_left. MANO mesh /mnt/huangyan/models/mano/MANO_LEFT.pkl and MANO_RIGHT.pkl, aligned to hand_state joints.
-mego-room.mp4 <- /mnt/public/public/research_haidong_kpfs/Data/Ego_dataset/delivery_project_mego/197/freebatch/task_14000/dataset_298525 episode 0 frames 0-360 @ 60fps shown at 15fps. Wipe and tidy up the room. head_stereo_left. MANO mesh /mnt/huangyan/models/mano/MANO_LEFT.pkl and MANO_RIGHT.pkl, aligned to hand_state joints.
-mego-collar.mp4 <- /mnt/public/public/research_haidong_kpfs/Data/Ego_dataset/delivery_project_mego/198/freebatch/task_12592/dataset_299016 episode 0 frames 480-840 @ 60fps shown at 15fps. Collar topstitching. head_stereo_left. MANO mesh /mnt/huangyan/models/mano/MANO_LEFT.pkl and MANO_RIGHT.pkl, aligned to hand_state joints.
+The Q1 hand figure is the four MaxInsights episodes already rendered for the paper:
+figures/mano_vis/ep1_fold_{0..3}.jpg Fold clothes
+figures/mano_vis/ep2_blocks_{0..3}.jpg Building blocks
+figures/mano_vis/ep3_appliance_{0..3}.jpg Appliance maintenance
+figures/mano_vis/ep4_kitchen_{0..3}.jpg Kitchen cleaning
+Blue is the left hand, green is the right.
+The raw MI videos are symlinks under /mnt/public/zhonglinqing/data/mi_by_grade into
+/mnt/public/public/geniestudio-new/ml-agibot/.../EgoBareHands-maxi-re/.../mego_view/ and that tree is not mounted, so the four episode directories could not be recovered.
