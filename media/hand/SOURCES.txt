@@ -1,5 +1,5 @@
-bowls-wrist.mp4 <- 07_ablations/03_hand_representation/.../videos/ Qwen_A r029 (叠三个碗, 仅腕部位姿) 17–33s
-bowls-finger.mp4 <- Qwen_B r049 (叠三个碗, 腕部+MANO) 6–19.2s
-straw-wrist.mp4 <- Qwen_A r071 (插吸管, 仅腕部位姿) 26–42s
-straw-finger.mp4 <- Qwen_B r102 (插吸管, 腕部+MANO) 28–44s
-A = 6d_graded 12D wrist; B = 6d_mano wrist+finger. Camera c07, 640x400.
+bowls-wrist.mp4 <- Qwen_A r029 (叠三个碗, 12D wrist) 17–33s; crop 480x200+80+200 of source 640x400, scale 960x400
+bowls-finger.mp4 <- Qwen_B r049 (叠三个碗, 42D wrist+MANO) 6–19.2s; same crop
+straw-wrist.mp4 <- Qwen_A r071 (插吸管, 12D wrist) 26–42s; same crop
+straw-finger.mp4 <- Qwen_B r102 (插吸管, 42D wrist+MANO) 28–44s; same crop
+Crop matches the dexterous-hand clips: drop the far background and keep the table and both arms.
