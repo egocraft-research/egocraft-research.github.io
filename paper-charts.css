@@ -541,7 +541,7 @@ a.pc-card h4 {padding-right:20px}
 .vq-card p.vq-why {margin:8px 0 0 !important; font-size:13px !important; color:#b62f2f}
 @media (max-width:560px) {.vq-side {grid-template-columns:repeat(3, minmax(0,1fr))} .vq-grp small {grid-column:1/-1; padding-top:4px}}
 .zs-more {display:flex; align-items:center; gap:12px; margin:18px 0 6px; padding:14px 18px; border:1px solid #dfe5f7; border-radius:12px; background:linear-gradient(90deg, #f3f6ff, #f7f3ff); font-size:15px; font-weight:600; color:#283265; text-decoration:none; transition:border-color .2s, box-shadow .2s, transform .2s}
-.zs-more span {padding:3px 10px; border-radius:999px; font-size:12px; color:#fff; background:#4572E7}
+.zs-more span {padding:3px 10px; border-radius:999px; font-size:12px; color:#fff; background:#4572E7; flex:none; white-space:nowrap; line-height:1.5}
 .zs-more:hover {border-color:#4572E7; box-shadow:0 8px 20px rgba(69,114,231,.14); transform:translateY(-1px)}
 
 /* ---------- post-training task map ---------- */
