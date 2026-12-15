@@ -2,3 +2,5 @@ bread-graded <- 07_ablations/04_action_quality/90D_任务AC消融测试汇总_YU
 bread-ungraded <- 07_ablations/04_action_quality/90D_任务AC消融测试汇总_YU7npb/videos/夹面包进面包机_r033_c05_cc2ed85365.mp4
 block-graded <- 07_ablations/04_action_quality/90D_任务AC消融测试汇总_YU7npb/videos/方块入盆_r003_c05_21d6e5260d.mp4
 block-ungraded <- 07_ablations/04_action_quality/90D_任务AC消融测试汇总_YU7npb/videos/方块入盆_r028_c05_14e0e87a42.mp4
+bowls-graded.mp4 <- 07_ablations/04_action_quality/90D_任务AC消融测试汇总_YU7npb/videos/叠碗_r018_c05_82568adb67.mp4 (speed 1x)
+bowls-ungraded.mp4 <- 07_ablations/04_action_quality/90D_任务AC消融测试汇总_YU7npb/videos/叠碗_r033_c05_2f25159d2e.mp4 (speed 1x)
