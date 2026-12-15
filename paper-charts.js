@@ -849,4 +849,54 @@
       if (visible && !pinned) timer = setTimeout(loop, 700);
     }, {threshold: .35}).observe(root);
   }
+
+  /* ---------- long-horizon players: video + draggable stage timeline ---------- */
+  for (const root of document.querySelectorAll('.pc-lh')) {
+    const v = root.querySelector('video'), bar = root.querySelector('.lh-bar');
+    const head = root.querySelector('.lh-head'), now = root.querySelector('.lh-now');
+    const segs = [...bar.querySelectorAll('.lh-s')], chips = [...root.querySelectorAll('.lh-chip')];
+    const dur = +bar.dataset.dur;
+    let drag = false, resume = false, cur = -2;
+    const at = time => segs.findIndex(s => time >= +s.dataset.t0 && time < +s.dataset.t1);
+    const show = time => {
+      head.style.left = `${Math.min(100, time / dur * 100)}%`;
+      const i = at(time);
+      if (i === cur) return;
+      cur = i;
+      segs.forEach((s, k) => { s.classList.toggle('on', k === i); s.classList.toggle('done', i >= 0 && k < i); });
+      chips.forEach(c => c.classList.toggle('on', segs[i] && c.dataset.n === segs[i].dataset.n));
+      const tpl = i >= 0 && segs[i].querySelector('template');
+      now.innerHTML = tpl ? tpl.innerHTML : now.dataset.idle;
+    };
+    const seek = e => {
+      const r = bar.getBoundingClientRect();
+      const time = Math.max(0, Math.min(.999, (e.clientX - r.left) / r.width)) * dur;
+      v.currentTime = time;
+      show(time);
+    };
+    v.addEventListener('timeupdate', () => { if (!drag) show(v.currentTime); });
+    bar.addEventListener('pointerdown', e => {
+      drag = true; resume = !v.paused; v.pause();
+      bar.setPointerCapture(e.pointerId); seek(e);
+    });
+    bar.addEventListener('pointermove', e => { if (drag) seek(e); });
+    const end = () => { if (!drag) return; drag = false; if (resume) v.play().catch(() => {}); };
+    bar.addEventListener('pointerup', end);
+    bar.addEventListener('pointercancel', end);
+    chips.forEach(c => c.addEventListener('click', () => {
+      const s = segs.find(s => s.dataset.n === c.dataset.n);
+      if (!s) return;
+      v.currentTime = +s.dataset.t0 + .05; show(v.currentTime);
+    }));
+    root.querySelector('.lh-play').addEventListener('click', () => { v.paused ? v.play().catch(() => {}) : v.pause(); });
+    v.addEventListener('play', () => root.classList.remove('paused'));
+    v.addEventListener('pause', () => root.classList.add('paused'));
+    show(0);
+    if (reduce || !('IntersectionObserver' in window)) continue;
+    new IntersectionObserver(es => {
+      if (es[0].isIntersecting) { if (!root.dataset.held) v.play().catch(() => {}); }
+      else v.pause();
+    }, {threshold: .4}).observe(root);
+    root.querySelector('.lh-play').addEventListener('click', () => { root.dataset.held = v.paused ? '1' : ''; });
+  }
 })();
