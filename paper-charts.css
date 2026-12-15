@@ -489,7 +489,7 @@ a.pc-card h4 {padding-right:20px}
 .g2-grade {display:inline-grid; place-items:center; line-height:1; min-width:34px; height:24px; padding:0 8px; border-radius:6px; font-size:13px; color:#fff; background:var(--c)}
 .g2-med {font-weight:650; color:#283265; font-variant-numeric:tabular-nums}
 .g2-useb {padding:2px 8px; border-radius:999px; font-size:12px; font-weight:600; color:var(--t); background:var(--b)}
-.g2-hhead em {margin-left:auto; font-size:12.5px; color:#8a92ad}
+.g2-hhead em {margin-left:auto; font-size:12.5px; font-style:normal; color:#8a92ad}
 .g2-human.ok {--c:#29B878; --t:#1d7a52; --b:#e6f6ee} .g2-human.lo {--c:#E0A030; --t:#94641a; --b:#fcf1dc}
 .g2-human figcaption {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:4px 22px; align-items:center}
 .g2-hhead {grid-column:1/-1}
@@ -636,7 +636,7 @@ a.pc-card h4 {padding-right:20px}
 .ro-head b {font-size:14px; font-weight:700; color:#12152A}
 .ro-skill {display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#4D566D; white-space:nowrap}
 .ro-skill i {width:9px; height:9px; border-radius:2px}
-.ro-prompt {margin:2px 0 7px !important; font-size:12.5px !important; line-height:1.4 !important; font-style:italic; color:#4D566D}
+.ro-prompt {margin:2px 0 7px !important; font-size:12.5px !important; line-height:1.4 !important; font-style:normal; color:#4D566D}
 .ro-frames {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px}
 .ro-frames img {display:block; width:100%; height:auto; aspect-ratio:8/5; object-fit:cover; border-radius:4px; background:#eef0f6}
 @media (max-width:700px) {.pc-rollouts {grid-template-columns:1fr}}
