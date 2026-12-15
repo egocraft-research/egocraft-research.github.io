@@ -1,4 +1,5 @@
 (() => {
+  const V = (document.currentScript.src.match(/[?&]v=(\d+)/) || [, ''])[1];
   const D = JSON.parse(document.getElementById('zg-data').textContent);
   const T = D.t;
   const cats = Object.fromEntries(D.cats.map(c => [c.slug, c]));
@@ -29,7 +30,7 @@
       const d = D.tasks[k], c = cats[d.cat];
       const dots = d.ok.map(o => `<i class="${o ? 'ok' : ''}"></i>`).join('');
       return `<button type="button" class="zg-card" data-k="${k}" style="--c:${c.color};animation-delay:${Math.min(n, 24) * 18}ms">
-<span class="zg-thumb">${d.video ? `<img src="media/zs/t${pad(k)}.jpg" alt="" loading="lazy" width="384" height="216">` : `<span class="none">${esc(T.novideo)}</span>`}${d.video ? '<span class="play"></span>' : ''}</span>
+<span class="zg-thumb">${d.video ? `<img src="media/zs/t${pad(k)}.jpg?v=${V}" alt="" loading="lazy" width="384" height="216">` : `<span class="none">${esc(T.novideo)}</span>`}${d.video ? '<span class="play"></span>' : ''}</span>
 <span class="zg-bd"><b>${esc(title(k))}</b>${zh ? `<small>${esc(sub(k))}</small>` : ''}<span class="zg-kind"><i></i>${esc(c.name)}<span>#${k}</span></span><span class="zg-score">${dots}<em>${d.succ} ${T.of5}</em></span></span></button>`;
     }).join('');
     if (history.replaceState) history.replaceState(null, '', current === 'all' ? location.pathname : `#${current}`);
@@ -50,8 +51,8 @@
     modal.querySelector('.zg-meta').textContent = d.shown == null ? '' : T.speed.replace('{n}', d.shown + 1);
     player.pause();
     if (d.video) {
-      player.src = `media/zs/t${pad(k)}.mp4`;
-      player.poster = `media/zs/t${pad(k)}.jpg`;
+      player.src = `media/zs/t${pad(k)}.mp4?v=${V}`;
+      player.poster = `media/zs/t${pad(k)}.jpg?v=${V}`;
       player.play().catch(() => {});
     } else player.removeAttribute('src');
     if (modal.hidden) {
