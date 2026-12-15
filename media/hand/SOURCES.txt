@@ -1,0 +1,5 @@
+bowls-wrist.mp4 <- 07_ablations/03_hand_representation/.../videos/ Qwen_A r029 (叠三个碗, 仅腕部位姿) 17–33s
+bowls-finger.mp4 <- Qwen_B r049 (叠三个碗, 腕部+MANO) 6–19.2s
+straw-wrist.mp4 <- Qwen_A r071 (插吸管, 仅腕部位姿) 26–42s
+straw-finger.mp4 <- Qwen_B r102 (插吸管, 腕部+MANO) 28–44s
+A = 6d_graded 12D wrist; B = 6d_mano wrist+finger. Camera c07, 640x400.
