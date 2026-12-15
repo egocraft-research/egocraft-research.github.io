@@ -188,6 +188,7 @@ a.pc-card:hover .go {transform:translateX(3px); color:#4572E7}
 /* ----- real-robot video slots ----- */
 .vs-grid {display:grid; grid-template-columns:repeat(var(--cols, 2),minmax(0,1fr)); gap:12px; margin:1.2rem 0 .4rem}
 @media (max-width:560px) {.vs-grid {grid-template-columns:1fr}}
+@media (max-width:1000px) {.vs-grid[style*="--cols:4"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .video-slot {margin:0; position:relative}
 .vs-speed {position:absolute; top:8px; right:8px; z-index:3; padding:2px 7px; border-radius:999px; background:rgba(16,18,28,.62); color:#fff; font-size:11px; font-weight:650; line-height:1.45; letter-spacing:.02em; pointer-events:none; font-variant-numeric:tabular-nums}
 .video-slot video {display:block; width:100%; aspect-ratio:16/9; border-radius:12px; background:#111; object-fit:cover}

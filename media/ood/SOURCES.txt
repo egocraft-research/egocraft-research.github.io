@@ -1,2 +1,5 @@
 bread-visual-cotrain.mp4 <- 07_ablations/01_visual_prediction/视觉OOD_8G8nwe/videos/面包机_C_视觉dino预训练_额外数据带视觉混训_r001_c05_3c1eba94ca.mp4 (speed 1x)
 bread-action-only.mp4 <- 07_ablations/01_visual_prediction/视觉OOD_8G8nwe/videos/面包机_B1_action_only_SFT也action_only_r002_c05_54eeccc9e5.mp4 (speed 1x)
+
+bowls-visual-cotrain.mp4 <- 07_ablations/01_visual_prediction/视觉OOD_8G8nwe/videos/叠碗_C_视觉dino预训练_额外数据带视觉混训_r001_c05_3b21fd5bcc.mp4 (speed 1x)
+bowls-action-only.mp4 <- 07_ablations/01_visual_prediction/视觉OOD_8G8nwe/videos/叠碗_B1_action_only_SFT也action_only_r002_c05_e24e907e14.mp4 (speed 1x)
