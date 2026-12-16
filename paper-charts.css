@@ -657,7 +657,12 @@ details.pc-fold .table-scroll {margin:0; padding:0 16px 8px}
 /* ===== Long-horizon players: video + stage timeline ===== */
 .lh-grid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:1.2rem 0 .4rem}
 @media (max-width:760px) {.lh-grid {grid-template-columns:1fr}}
-.pc-lh {margin:0; padding:12px 12px 10px; display:flex; flex-direction:column; gap:8px; min-width:0}
+.pc-lh {display:block}
+.lh-panel {display:flex; flex-direction:column; gap:8px; min-width:0}
+.lh-nav {position:absolute; top:50%; z-index:4; width:36px; height:36px; margin-top:-18px; border:0; border-radius:50%; background:rgba(16,18,28,.55); color:#fff; font-size:24px; line-height:1; cursor:pointer}
+.lh-nav.prev {left:10px}
+.lh-nav.next {right:10px}
+.lh-nav:hover {background:rgba(16,18,28,.78)}
 .lh-title {display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; font-size:14px; font-weight:650; color:#28334f}
 .lh-title em {font-style:normal; font-size:10.5px; font-weight:700; letter-spacing:.04em; padding:1px 7px; border-radius:999px; background:#efe9fb; color:#7357c2}
 .lh-title small {font-size:12px; font-weight:400; color:#7a819b}
@@ -665,7 +670,7 @@ details.pc-fold .table-scroll {margin:0; padding:0 16px 8px}
 .lh-video video {display:block; width:100%; height:100%; object-fit:cover}
 .lh-play {position:absolute; inset:0; border:0; padding:0; background:transparent; cursor:pointer}
 .lh-play::after {content:"▶"; position:absolute; left:50%; top:50%; display:grid; place-items:center; width:46px; height:46px; margin:-23px 0 0 -23px; border-radius:50%; background:rgba(255,255,255,.92); color:#4572E7; font-size:15px; opacity:0; transform:scale(.8); transition:opacity .2s, transform .2s}
-.pc-lh.paused .lh-play::after {opacity:1; transform:none}
+.lh-panel.paused .lh-play::after {opacity:1; transform:none}
 .lh-now {position:absolute; left:10px; bottom:10px; z-index:2; max-width:calc(100% - 20px); display:flex; align-items:center; gap:7px; padding:4px 10px 4px 5px; border-radius:999px; background:rgba(16,18,28,.68); color:#fff; font-size:12.5px; font-weight:600; line-height:1.3; pointer-events:none; backdrop-filter:blur(4px)}
 .lh-now b {display:grid; place-items:center; min-width:20px; height:20px; padding:0 5px; border-radius:999px; background:var(--c,#4572E7); color:#fff; font-size:11px; font-weight:750; font-variant-numeric:tabular-nums}
 .lh-now i {font-style:normal; font-weight:500; opacity:.75; font-size:11.5px}

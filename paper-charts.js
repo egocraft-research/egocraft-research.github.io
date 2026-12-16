@@ -850,8 +850,8 @@
     }, {threshold: .35}).observe(root);
   }
 
-  /* ---------- long-horizon players: video + draggable stage timeline ---------- */
-  for (const root of document.querySelectorAll('.pc-lh')) {
+  /* ---------- long-horizon player: one clip, same step switch as the other figures ---------- */
+  for (const root of document.querySelectorAll('.lh-panel')) {
     const v = root.querySelector('video'), bar = root.querySelector('.lh-bar');
     const head = root.querySelector('.lh-head'), now = root.querySelector('.lh-now');
     const segs = [...bar.querySelectorAll('.lh-s')], chips = [...root.querySelectorAll('.lh-chip')];
@@ -892,15 +892,42 @@
       if (!s) return;
       v.currentTime = +s.dataset.t0 + .05; show(v.currentTime);
     }));
-    root.querySelector('.lh-play').addEventListener('click', () => { v.paused ? v.play().catch(() => {}) : v.pause(); });
+    root.querySelector('.lh-play').addEventListener('click', () => {
+      if (v.paused) { delete root.dataset.held; v.play().catch(() => {}); }
+      else { root.dataset.held = '1'; v.pause(); }
+    });
     v.addEventListener('play', () => root.classList.remove('paused'));
     v.addEventListener('pause', () => root.classList.add('paused'));
     show(0);
-    if (reduce || !('IntersectionObserver' in window)) continue;
-    new IntersectionObserver(es => {
-      if (es[0].isIntersecting) { if (!root.dataset.held) v.play().catch(() => {}); }
-      else v.pause();
-    }, {threshold: .4}).observe(root);
-    root.querySelector('.lh-play').addEventListener('click', () => { root.dataset.held = v.paused ? '1' : ''; });
+  }
+  const lh = document.getElementById('lh-players');
+  if (lh) {
+    const panels = [...lh.querySelectorAll('.lh-panel')];
+    const steps = [...lh.querySelectorAll('.pc-steps button')];
+    const go = i => {
+      const n = (i + panels.length) % panels.length;
+      panels.forEach((p, k) => {
+        const on = k === n;
+        p.classList.toggle('on', on);
+        const vid = p.querySelector('video');
+        if (on) { if (!p.dataset.held) vid.play().catch(() => {}); }
+        else vid.pause();
+      });
+      steps.forEach((b, k) => b.setAttribute('aria-pressed', k === n ? 'true' : 'false'));
+    };
+    steps.forEach(b => b.addEventListener('click', () => go(+b.dataset.go)));
+    lh.querySelectorAll('.lh-nav').forEach(b => b.addEventListener('click', e => {
+      e.stopPropagation();
+      go(panels.findIndex(p => p.classList.contains('on')) + (b.classList.contains('next') ? 1 : -1));
+    }));
+    if (!reduce && 'IntersectionObserver' in window) {
+      new IntersectionObserver(es => {
+        const p = panels.find(p => p.classList.contains('on'));
+        const vid = p && p.querySelector('video');
+        if (!vid) return;
+        if (es[0].isIntersecting) { if (!p.dataset.held) vid.play().catch(() => {}); }
+        else vid.pause();
+      }, {threshold: .4}).observe(lh);
+    }
   }
 })();
