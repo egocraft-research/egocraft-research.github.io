@@ -775,10 +775,10 @@ farthest: "white plastic spool" (top right, smallest)</code></div></div><div cla
 <thead><tr><th>Pre-training scale</th><th>Downstream success</th><th>Versus the VLM baseline</th></tr></thead>
 <tbody>
 <tr><td>No embodied pre-training</td><td>83.08%</td><td>—</td></tr>
-<tr><td>30K hours</td><td>84.58%</td><td>+1.50 pp</td></tr>
-<tr><td>50K hours</td><td>85.17%</td><td>+2.09 pp</td></tr>
-<tr><td>75K hours</td><td>86.17%</td><td>+3.09 pp</td></tr>
-<tr><td>100K hours</td><td><b>87.08%</b></td><td><b>+4.00 pp</b></td></tr>
+<tr><td>30K hours</td><td>84.58%</td><td>+1.50%</td></tr>
+<tr><td>50K hours</td><td>85.17%</td><td>+2.09%</td></tr>
+<tr><td>75K hours</td><td>86.17%</td><td>+3.09%</td></tr>
+<tr><td>100K hours</td><td><b>87.08%</b></td><td><b>+4.00%</b></td></tr>
 </tbody></table></div>
 <p>With the same downstream data and the same training budget, overall success rises monotonically with pre-training scale. The gap is still there after 24,000 demonstrations and 50K updates. More human experience both teaches the new task sooner and reaches a higher success rate under the same budget.</p>
 <p><b>From scale to the real world.</b> The experiments above show the same growth from three sides. During pre-training, predictions of action, future vision, and embodied question answering keep improving. In zero-shot execution, the robot completes more kinds of tasks and repeats the skills it has more reliably. In transfer, it adapts to a new task sooner and does better under the same budget. In simulation, tens of thousands of high-quality demonstrations are relatively easy to obtain. In the real world, collecting them costs a great deal of time and human effort. If a robot can be given only a few dozen real demonstrations, how far can a hundred thousand hours of human experience still take it?</p>
