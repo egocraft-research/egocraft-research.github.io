@@ -857,7 +857,7 @@
     const now = root.querySelector('.lh-now');
     const segs = [...bar.querySelectorAll('.lh-s')], chips = [...root.querySelectorAll('.lh-chip')];
     const dur = +bar.dataset.dur;
-    let drag = false, resume = false, cur = -2, want = 0, raf = 0;
+    let drag = false, resume = false, cur = -2, want = 0, raf = 0, inflight = false;
     const at = time => segs.findIndex(s => time >= +s.dataset.t0 && time < +s.dataset.t1);
     const show = time => {
       thumb.style.left = `${Math.min(100, Math.max(0, time / dur * 100))}%`;
@@ -873,35 +873,54 @@
       const r = track.getBoundingClientRect();
       return Math.max(0, Math.min(.999, (x - r.left) / r.width)) * dur;
     };
+    // One seek at a time. A new target waits for `seeked`, otherwise the browser
+    // cancels the in-flight seek and the frame never moves.
+    const seekTo = time => {
+      want = Math.max(0, Math.min(dur - 0.04, time));
+      show(want);
+      if (inflight) return;
+      if (Math.abs(v.currentTime - want) < 0.05) return;
+      inflight = true;
+      const arm = setTimeout(() => { if (!inflight) return; inflight = false; seekTo(want); }, 600);
+      v.addEventListener('seeked', () => clearTimeout(arm), { once: true });
+      v.currentTime = want;
+    };
+    v.addEventListener('seeked', () => {
+      inflight = false;
+      if (Math.abs(v.currentTime - want) > 0.12) { seekTo(want); return; }
+      if (!drag && resume) { resume = false; v.play().catch(() => {}); }
+    });
     const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
     const loop = () => {
       raf = 0;
-      if (drag) { v.currentTime = want; show(want); raf = requestAnimationFrame(loop); return; }
       if (v.paused) return;
-      if (v.currentTime >= dur) v.currentTime = 0;
-      show(v.currentTime);
+      if (!drag && !v.seeking) {
+        if (v.currentTime >= dur) v.currentTime = 0;
+        show(v.currentTime);
+      }
       raf = requestAnimationFrame(loop);
     };
     v.addEventListener('play', kick);
     bar.addEventListener('pointerdown', e => {
       drag = true; resume = !v.paused; v.pause();
       bar.setPointerCapture(e.pointerId);
-      want = fromX(e.clientX); kick();
+      seekTo(fromX(e.clientX));
     });
-    bar.addEventListener('pointermove', e => { if (drag) want = fromX(e.clientX); });
+    bar.addEventListener('pointermove', e => { if (drag) seekTo(fromX(e.clientX)); });
     const end = () => {
       if (!drag) return;
       drag = false;
-      v.currentTime = want; show(want);
-      if (resume) v.play().catch(() => {});
+      seekTo(want);
+      if (resume && !v.seeking && Math.abs(v.currentTime - want) < 0.12) {
+        resume = false; v.play().catch(() => {});
+      }
     };
     bar.addEventListener('pointerup', end);
     bar.addEventListener('pointercancel', end);
     chips.forEach(c => c.addEventListener('click', () => {
       const s = segs.find(s => s.dataset.n === c.dataset.n);
       if (!s) return;
-      want = +s.dataset.t0 + .05;
-      v.currentTime = want; show(want);
+      seekTo(+s.dataset.t0 + .05);
     }));
     root.querySelector('.lh-play').addEventListener('click', () => {
       if (v.paused) { delete root.dataset.held; v.play().catch(() => {}); }
