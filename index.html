@@ -770,7 +770,7 @@ farthest: "white plastic spool" (top right, smallest)</code></div></div><div cla
 </details>
 <p>Two things stand out on these curves.</p>
 <p><b>It learns faster.</b> After 20K updates the 100K-hour model already reaches 82.42%. The baseline with no embodied pre-training reaches a similar 82.00% only at 40K updates. In this experiment, getting to about 82% takes the large-scale model half as many post-training updates. Experience accumulated in pre-training gives the new task a better place to start. Some of it is still usable after the robot and the setting both change.</p>
-<p><b>It also learns further.</b> If the only advantage were speed, more post-training might close the gap. We therefore look at the later updates. Early on, scale and success still fluctuate: at 30K updates the 50K-hour model scores 82.08%, a little above the 100K-hour model's 80.17%. As post-training continues, the relationship settles.</p>
+<p><b>It learns further.</b> If the only advantage were speed, more post-training might close the gap. We therefore look at the later updates. Early on, scale and success still fluctuate: at 30K updates the 50K-hour model scores 82.08%, a little above the 100K-hour model's 80.17%. As post-training continues, the relationship settles.</p>
 <div class="table-scroll"><table class="grade-table"><caption>Overall success at 50K post-training updates</caption>
 <thead><tr><th>Pre-training scale</th><th>Downstream success</th><th>Versus the VLM baseline</th></tr></thead>
 <tbody>
