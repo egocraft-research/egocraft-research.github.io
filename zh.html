@@ -711,51 +711,53 @@ farthest: "white plastic spool" (top right, smallest)</code></div></div><div cla
 </section>
 </section>
 <section id="capabilities"><span id="experiments"></span>
-<h2 id="capabilities-title">大规模预训练带来了什么？</h2>
+<h2 id="capabilities-title">预训练规模如何影响模型能力？</h2>
+<p>构建 EgoCraft 的过程中，我们始终关心一个问题：随着人类第一视角数据规模的持续增长，机器人能够从中学到多少东西？</p>
+<p>为此，我们选取了预训练数据规模分别为 30K、50K、75K 和 100K 小时的四个模型，从两个角度观察模型能力随数据规模的变化。</p>
+<p>首先，我们直接评测预训练模型，观察它们在验证集和真实机器人上的表现。随后，我们将这些模型置于相同的下游训练条件下，进一步考察预训练规模对任务学习效率和最终性能的影响。</p>
 <section id="zero-shot">
-<h3 id="zero-shot-title">未经微调，机器人能做什么？</h3>
-<p>不做任何任务微调，我们将预训练模型直接部署到装有 SP-90D 夹爪作为末端执行器的 AgiBot G02 上，下发 <strong>100 条全新语言指令</strong>（88 项单臂、12 项双臂），每项评测 5 次。</p>
+<h3 id="zero-shot-title">预训练规模增长，模型学到了什么？</h3>
+<span id="scaling-loss-title"></span>
+<p>我们首先从预训练过程中最直接的指标入手，观察模型在未参与训练的数据上的预测误差。</p>
+<p>对于 EgoCraft 的三个训练目标，我们分别在固定的验证集上评估动作预测、未来视觉预测和具身问答的损失。</p>
+<figure class="pc-chart"><script type="application/json">{"type":"line","source":"scaling","text":{"titles":["(a) 动作损失","(b) 视觉损失","(c) VQA 损失"],"ylabels":["EEF MSE","DINO MSE","交叉熵（nats/token）"],"x":"预训练数据量（小时）","hours":"小时","measured":"验证损失（相邻 3 个权重均值）","fit":"幂律拟合","ci":"95% 置信区间"}}</script></figure>
+<div class="caption">预训练数据从 3 万增至 10 万小时过程中，留出验证集的损失变化（双对数坐标）。悬停数据点可查看具体数值。</div>
+<p>当预训练数据从 3 万小时增加至 10 万小时，三个训练目标的验证损失均持续下降，但它们对数据规模的响应有所不同。未来视觉预测表现出了最明显的增长趋势，验证损失累计下降 21.92%。具身问答的交叉熵损失下降了 9.16%，两者均呈现出较为清晰的幂律关系。相比之下，动作预测损失的下降主要集中在前 5 万小时，随后逐渐趋缓。</p>
+<p>那么，验证集上不断下降的预测误差，能否转化为真实世界中更好的操作能力？</p>
+<p>我们将这四个预训练模型直接部署到搭载 SP-90D 夹爪的 G02 机器人上，不针对任何评测任务进行额外微调。评测包含 100 条自然语言指令，覆盖指令理解、物体泛化、工具使用、柔性物体操作、稳定放置、插入、关节物体操作和物体取出八类能力。每项任务重复执行 5 次，共计 2,000 次真机试验。</p>
 <section id="taxonomy">
-<h4 id="taxonomy-title">八类能力</h4>
+<span id="taxonomy-title"></span>
 <div class="zs-cards pc-onview"><a class="zs-card" href="tasks-zh.html#grounding" data-cat="0" style="--c:#2F4F9E;--n:0"><div class="bd"><h4><span>指令理解</span><small>21 项</small></h4><p>依据指令中的属性与空间线索定位目标。</p></div><div class="mos"><img src="figures/zs/f071.webp?v=153" alt="" width="640" height="360" loading="lazy"><img src="figures/zs/f006.webp?v=153" alt="" width="640" height="360" loading="lazy"></div></a><a class="zs-card" href="tasks-zh.html#objects" data-cat="1" style="--c:#4572E7;--n:1"><div class="bd"><h4><span>物体泛化</span><small>20 项</small></h4><p>抓放未见过的新形状与新物品。</p></div><div class="mos"><img src="figures/zs/f010.webp?v=153" alt="" width="640" height="360" loading="lazy"><img src="figures/zs/f086.webp?v=153" alt="" width="640" height="360" loading="lazy"></div></a><a class="zs-card" href="tasks-zh.html#tools" data-cat="2" style="--c:#6F8DEA;--n:2"><div class="bd"><h4><span>工具使用</span><small>16 项</small></h4><p>擦拭、清扫、倾倒、舀取或搅拌。</p></div><div class="mos"><img src="figures/zs/f019.webp?v=153" alt="" width="640" height="360" loading="lazy"><img src="figures/zs/f018.webp?v=153" alt="" width="640" height="360" loading="lazy"></div></a><a class="zs-card" href="tasks-zh.html#nonrigid" data-cat="3" style="--c:#9FB4F0;--n:3"><div class="bd"><h4><span>柔性物体</span><small>11 项</small></h4><p>操作布料、纸张、绳索与袜子。</p></div><div class="mos"><img src="figures/zs/f003.webp?v=153" alt="" width="640" height="360" loading="lazy"><img src="figures/zs/f095.webp?v=153" alt="" width="640" height="360" loading="lazy"></div></a><a class="zs-card" href="tasks-zh.html#placement" data-cat="4" style="--c:#C4B3ED;--n:4"><div class="bd"><h4><span>稳定放置</span><small>9 项</small></h4><p>堆叠、套放或将物体稳稳立起。</p></div><div class="mos"><img src="figures/zs/f014.webp?v=153" alt="" width="640" height="360" loading="lazy"><img src="figures/zs/f026.webp?v=153" alt="" width="640" height="360" loading="lazy"></div></a><a class="zs-card" href="tasks-zh.html#insertion" data-cat="5" style="--c:#9C86D6;--n:5"><div class="bd"><h4><span>插入</span><small>8 项</small></h4><p>将物体插入窄缝或挂上挂钩。</p></div><div class="mos"><img src="figures/zs/f053.webp?v=153" alt="" width="640" height="360" loading="lazy"><img src="figures/zs/f016.webp?v=153" alt="" width="640" height="360" loading="lazy"></div></a><a class="zs-card" href="tasks-zh.html#articulated" data-cat="6" style="--c:#7E68C2;--n:6"><div class="bd"><h4><span>铰接物体</span><small>8 项</small></h4><p>开启盖子、抽屉、瓶盖与插销。</p></div><div class="mos"><img src="figures/zs/f022.webp?v=153" alt="" width="640" height="360" loading="lazy"><img src="figures/zs/f023.webp?v=153" alt="" width="640" height="360" loading="lazy"></div></a><a class="zs-card" href="tasks-zh.html#retrieval" data-cat="7" style="--c:#AAB6CD;--n:7"><div class="bd"><h4><span>取物</span><small>7 项</small></h4><p>从容器内或遮挡物下取出目标。</p></div><div class="mos"><img src="figures/zs/f091.webp?v=153" alt="" width="640" height="360" loading="lazy"><img src="figures/zs/f044.webp?v=153" alt="" width="640" height="360" loading="lazy"></div></a></div>
 <a class="zs-more" href="tasks-zh.html"><span>任务库</span>浏览 100 项零样本任务 →</a>
 </section>
+<p>随着预训练规模增加，机器人能够完成的任务逐渐增多，操作过程也变得更加稳定。</p>
+<p>从 3 万小时到 10 万小时，至少成功完成一次的任务数量从 57 项增加至 66 项，整体成功率从 35.4% 提高至 41.0%。与此同时，500 次试验中的抓取失败次数从 136 次减少至 95 次。</p>
 <section id="s6">
-<h4 id="s6-title">预训练数据越多，解锁技能越广</h4>
+<span id="s6-title"></span>
+<figure class="pc-chart"><script type="application/json">{"type":"line","digits":0,"height":200,"rows":[[0,1,2,3]],"panels":[{"title":"(a) 成功任务数","x":["30K","50K","75K","100K"],"ylim":[50,70],"yticks":[50,60,70],"series":[{"key":"a","label":"成功任务（共 100 项）","color":"#2F4F9E","values":[57,60,66,66],"labels":true}]},{"title":"(b) 完整成功率","x":["30K","50K","75K","100K"],"ylim":[30,45],"yticks":[30,35,40,45],"ytickFmt":"{}%","series":[{"key":"b","label":"完整成功率（%）","color":"#4572E7","values":[35.4,39.4,37.2,41.0],"labels":true,"digits":1}]},{"title":"(c) 抓取失败 ↓","x":["30K","50K","75K","100K"],"ylim":[80,145],"yticks":[80,100,120,140],"series":[{"key":"c","label":"失败次数（共 500 次）","color":"#9C86D6","values":[136,110,103,95],"labels":true}]},{"title":"(d) 覆盖类别数","x":["30K","50K","75K","100K"],"ylim":[0,8],"yticks":[0,2,4,6,8],"series":[{"key":"d","label":"覆盖类别（共 8 类）","color":"#2F4F9E","values":[4,5,7,8],"labels":true}]}]}</script></figure>
+<div class="caption">预训练数据从 3 万增至 10 万小时时，100 项零样本任务的四项核心指标变化。若某类任务中至少半数曾成功一次，即计为覆盖该类别。</div>
+<p>进一步观察每一项任务的执行结果，我们发现，数据规模增长带来的收益在不同阶段有所不同。</p>
+<p>在前 7.5 万小时，模型的进步主要体现在能够完成更多种类的任务。此前无法完成的插笔、从篮子中取出苹果、用勺子舀豆子以及拉开抽屉等操作，开始出现成功的案例。</p>
+<p>而从 7.5 万小时增加至 10 万小时，能够完成的任务总数保持在 66 项，但在五次试验中全部成功的任务数量从 13 项增加至 23 项。</p>
 <div class="pc-box zs-wall"><script type="application/json">{"zh": true, "scales": ["30K", "50K", "75K", "100K"], "t": {"solved": "至少成功一次的任务", "sr": "完整成功率", "grasp": "抓取失败次数", "covered": "覆盖的能力类别", "full": "5 次全成功的任务", "vs": "较 30K", "replay": "↻ 重播"}}</script>
 <div class="zs-head"><div class="pc-seg zs-scales"></div></div>
 <div class="zs-kpis"></div>
 <div class="zs-rows"></div>
 <div class="zs-legend"><span>5 次中的成功次数：</span><span class="ramp"><i style="background:#EDEFF5"></i><i style="background:#C9D5F7"></i><i style="background:#9DB2F1"></i><i style="background:#6F8DEA"></i><i style="background:#4A6BD6"></i><i style="background:#2F4F9E"></i></span><span>0 → 5</span><span>· 悬停色块查看指令</span></div>
 </div>
-<div class="caption">100 项零样本任务墙：每个色块代表一项任务，按能力分组并依 10 万小时模型的成功次数排序。</div>
-<p class="finding">数据从 3 万增至 10 万小时，各项指标全线走高，收益覆盖全部八类能力。</p>
-<p>当预训练规模从 3 万小时扩展至 10 万小时时，各项评测指标均取得一致提升。100 项任务中至少成功一次的任务数由 57 项增至 66 项，500 次评测中的抓取失败次数由 136 次降至 95 次。其中，17 项在 3 万小时下完全失败的任务实现了零的突破。</p>
-<p>这些提升分两个阶段。7.5 万小时之前，新增的数据主要让模型会做更多任务。从 7.5 万到 10 万小时，会做的任务数停在 66 项，但稳定性明显提高：五次全成功的任务从 13 项增至 23 项。</p>
-<figure class="pc-chart"><script type="application/json">{"type":"line","digits":0,"height":200,"rows":[[0,1,2,3]],"panels":[{"title":"(a) 成功任务数","x":["30K","50K","75K","100K"],"ylim":[50,70],"yticks":[50,60,70],"series":[{"key":"a","label":"成功任务（共 100 项）","color":"#2F4F9E","values":[57,60,66,66],"labels":true}]},{"title":"(b) 完整成功率","x":["30K","50K","75K","100K"],"ylim":[30,45],"yticks":[30,35,40,45],"ytickFmt":"{}%","series":[{"key":"b","label":"完整成功率（%）","color":"#4572E7","values":[35.4,39.4,37.2,41.0],"labels":true,"digits":1}]},{"title":"(c) 抓取失败 ↓","x":["30K","50K","75K","100K"],"ylim":[80,145],"yticks":[80,100,120,140],"series":[{"key":"c","label":"失败次数（共 500 次）","color":"#9C86D6","values":[136,110,103,95],"labels":true}]},{"title":"(d) 覆盖类别数","x":["30K","50K","75K","100K"],"ylim":[0,8],"yticks":[0,2,4,6,8],"series":[{"key":"d","label":"覆盖类别（共 8 类）","color":"#2F4F9E","values":[4,5,7,8],"labels":true}]}]}</script></figure>
-<div class="caption">预训练数据从 3 万增至 10 万小时时，100 项零样本任务的四项核心指标变化。若某类任务中至少半数曾成功一次，即计为覆盖该类别。</div>
-<div class="vs-grid" style="--cols:1"><figure class="video-slot" data-src="media/zs/montage-zh.mp4?v=153" data-poster="media/zs/montage-zh.jpg?v=153"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>跨类别零样本集锦</b><small>10 万小时预训练模型未经微调，展示八类能力各一次成功试验。</small></div></figure></div>
+<div class="caption">四个预训练规模下，100 项任务各自的成功次数。每个色块是一项任务，可在上方切换规模。</div>
+<p>这意味着，即使模型能够完成的任务数量暂时没有增加，继续扩大预训练规模，仍然能够提高它重复完成这些任务的可靠性。</p>
 </section>
 </section>
 <section id="scaling">
-<h3 id="scaling-title">规模背后的能力增长</h3>
-<p>随着预训练数据规模的扩大，机器人逐渐掌握了更多操作技能。数据从 7.5 万小时进一步增加到 10 万小时时，能够完成的任务数停在 66 项，但五次全部成功的任务从 13 项增至 23 项，重复执行这些任务的可靠性仍在提升。</p>
-<p>这让我们对数据规模产生了进一步的兴趣。当越来越多的人类操作经验被引入预训练，模型对动作、环境动态和语言的理解是否也在同步改善？这些在预训练过程中积累的能力，又有多少能够迁移到新的机器人和任务中？</p>
-<p>为此，我们分别从预训练目标的学习表现和下游任务的迁移表现两个角度，考察 EgoCraft 随数据规模增长所呈现出的变化。</p>
-<h4 id="scaling-loss-title">三种学习目标，是否都能从数据规模中获益？</h4>
-<p>EgoCraft 的预训练包含三个相互关联的学习目标。动作预测让模型学习如何与环境交互，未来视觉预测让模型学习操作过程中环境的变化，而具身问答则帮助模型建立语言、物体与空间关系之间的联系。对于这样一个联合训练的模型，我们首先关心扩大数据规模能否同时改善这三个目标，以及其中是否已经有某一项开始趋于饱和。</p>
-<figure class="pc-chart"><script type="application/json">{"type":"line","source":"scaling","text":{"titles":["(a) 动作损失","(b) 视觉损失","(c) VQA 损失"],"ylabels":["EEF MSE","DINO MSE","交叉熵（nats/token）"],"x":"预训练数据量（小时）","hours":"小时","measured":"验证损失（相邻 3 个权重均值）","fit":"幂律拟合","ci":"95% 置信区间"}}</script></figure>
-<div class="caption">预训练数据从 3 万增至 10 万小时过程中，留出验证集的损失变化（双对数坐标）。悬停数据点可查看具体数值。</div>
-<p>随着预训练数据从 3 万小时逐步扩展至 10 万小时，动作预测、未来视觉预测和具身问答在留出验证集上的损失均呈现下降趋势。三种监督信号的来源、表示形式和优化目标并不相同，但在当前的数据规模范围内都还在持续受益。人类视频变多之后，模型得到的不只是更多可供模仿的动作轨迹，还有更丰富的物体交互、场景变化与语言信息。联合训练提供了同时吸收这些经验的途径。</p>
-<p>不过，预测得更加准确，是否就意味着机器人能够更好地完成实际操作？</p>
-<section id="scaling-finetune">
-<h4 id="scaling-finetune-title">更低的预训练损失，能否转化为更好的机器人策略？</h4>
-<p>为了回答这个问题，我们将不同预训练规模的模型迁移到一个新的机器人平台。我们选择了 RoboCasa-GR1-Tabletop，一个基于 GR-1 人形机器人的仿真操作基准。它包含 24 项灵巧操作任务，涵盖开合容器等铰接物体操作，以及将物体移动至指定位置的物体重排任务。</p>
+<h3 id="scaling-title">更大规模的预训练能否带来更好的下游表现？</h3>
+<span id="scaling-finetune"></span><span id="scaling-finetune-title"></span>
+<p>在实际应用中，我们通常还会针对特定的机器人和操作任务进行后训练。</p>
+<p>对于一个已经具备较强零样本操作能力的模型，我们自然希望它能够更快地适应新的任务。不过，当不同模型都获得了充足的下游示范后，预训练阶段形成的能力差距是否还会保留下来？</p>
+<p>为了回答这个问题，我们在 RoboCasa-GR1-Tabletop 上开展了一组对照实验。除了四个不同预训练规模的 EgoCraft 模型，我们还加入了一个未经具身预训练、直接从视觉语言模型开始学习操作任务的基线。所有模型使用相同的 24,000 条机器人示范进行后训练，并在每 10,000 次参数更新后评测一次。</p>
 <a class="paper-img pc-reveal" href="figures/gr1-training-tasks.webp?v=153" target="_blank" rel="noopener"><img src="figures/gr1-training-tasks.webp?v=153" alt="RoboCasa-GR1-Tabletop 铰接物体与物体重排任务" width="2460" height="670" loading="lazy"></a>
 <div class="caption"><b>铰接物体与物体重排的代表性任务。</b>每格是一段四帧执行过程和对应指令：（a–b）与容器交互；（c–d）把物体放到目标位置。</div>
-<p>在这里，所有模型都使用完全相同的下游示范进行训练。我们希望观察的是，当机器人面对相同的任务、获得相同数量的示范时，过去积累的人类操作经验能够带来多大优势。我们分别选取了经过 3 万、5 万、7.5 万和 10 万小时数据预训练的模型，并引入一个未经具身预训练、直接从视觉语言模型开始学习动作的基线。所有模型均使用相同的 24,000 条示范，仅进行动作监督，并在后训练过程中每隔 1 万步进行一次评测，每项任务 50 回合。</p>
-<figure class="pc-chart" id="gr1-posttrain"><script type="application/json">{"type":"line","digits":2,"unit":"%","height":228,"rows":[[0],[1,2]],"legend":[{"key":"V","label":"VLM，无预训练","color":"#9AA0B4","dash":1,"bold":false},{"key":"H30","label":"3 万小时","color":"#9C86D6","dash":0,"bold":false},{"key":"H50","label":"5 万小时","color":"#6F8DEA","dash":0,"bold":false},{"key":"H75","label":"7.5 万小时","color":"#4572E7","dash":0,"bold":false},{"key":"H100","label":"10 万小时","color":"#2F4F9E","dash":0,"bold":true}],"panels":[{"title":"(a) 总体","x":["10K","20K","30K","40K","50K"],"ylim":[54,94],"yticks":[60,70,80,90],"ytickFmt":"{}%","series":[{"key":"V","label":"VLM，无预训练","color":"#9AA0B4","width":1.7,"marker":"ring","values":[60.58,71.33,77.0,82.0,83.08],"dash":"6 4"},{"key":"H30","label":"3 万小时","color":"#9C86D6","width":2.0,"marker":"circle","values":[62.83,78.5,80.92,83.0,84.58]},{"key":"H50","label":"5 万小时","color":"#6F8DEA","width":2.1,"marker":"circle","values":[61.75,75.67,82.08,83.17,85.17]},{"key":"H75","label":"7.5 万小时","color":"#4572E7","width":2.3,"marker":"circle","values":[63.92,76.42,81.08,85.33,86.17]},{"key":"H100","label":"10 万小时","color":"#2F4F9E","width":3.0,"marker":"circle","values":[67.75,82.42,80.17,85.75,87.08],"r":5}]},{"title":"(b) 铰接物体","x":["10K","20K","30K","40K","50K"],"ylim":[32,90],"yticks":[40,55,70,85],"ytickFmt":"{}%","series":[{"key":"V","label":"VLM，无预训练","color":"#9AA0B4","width":1.7,"marker":"ring","values":[54.0,62.0,67.67,72.0,72.67],"dash":"6 4"},{"key":"H30","label":"3 万小时","color":"#9C86D6","width":2.0,"marker":"circle","values":[56.67,71.67,70.67,74.0,80.0]},{"key":"H50","label":"5 万小时","color":"#6F8DEA","width":2.1,"marker":"circle","values":[51.0,66.0,69.33,76.0,79.33]},{"key":"H75","label":"7.5 万小时","color":"#4572E7","width":2.3,"marker":"circle","values":[40.33,66.67,72.67,77.0,79.33]},{"key":"H100","label":"10 万小时","color":"#2F4F9E","width":3.0,"marker":"circle","values":[49.0,72.33,69.67,78.67,78.67],"r":5}],"xlabel":"后训练更新步数"},{"title":"(c) 物体重排","x":["10K","20K","30K","40K","50K"],"ylim":[55,98],"yticks":[60,70,80,90],"ytickFmt":"{}%","series":[{"key":"V","label":"VLM，无预训练","color":"#9AA0B4","width":1.7,"marker":"ring","values":[62.78,74.44,80.11,85.33,86.56],"dash":"6 4"},{"key":"H30","label":"3 万小时","color":"#9C86D6","width":2.0,"marker":"circle","values":[64.89,80.78,84.33,86.0,86.11]},{"key":"H50","label":"5 万小时","color":"#6F8DEA","width":2.1,"marker":"circle","values":[65.33,78.89,86.33,85.56,87.11]},{"key":"H75","label":"7.5 万小时","color":"#4572E7","width":2.3,"marker":"circle","values":[71.78,79.67,83.89,88.11,88.44]},{"key":"H100","label":"10 万小时","color":"#2F4F9E","width":3.0,"marker":"circle","values":[74.0,85.78,83.67,88.11,89.89],"r":5}],"xlabel":"后训练更新步数"}]}</script></figure>
-<div class="caption">同一后训练步数下，RoboCasa-GR1-Tabletop 的成功率。</div>
+<p>首先，具身预训练显著提高了模型学习下游任务的效率。经过 10 万小时预训练的 EgoCraft 仅需 20K 步后训练，便能够达到 82.42% 的成功率。相比之下，直接从视觉语言模型开始训练，需要 40K 步才能达到相近的水平（82.00%）。</p>
 <details class="pc-fold">
 <summary>分任务组的完整成功率</summary>
 <div class="table-scroll" id="table-gr1-scale"><table>
@@ -768,20 +770,20 @@ farthest: "white plastic spool" (top right, smallest)</code></div></div><div cla
 <tr><td>10K</td><td>54.00</td><td class="pair-high"><strong>56.67</strong></td><td>51.00</td><td>40.33</td><td>49.00</td><td>62.78</td><td>64.89</td><td>65.33</td><td>71.78</td><td class="pair-high"><strong>74.00</strong></td><td>60.58</td><td>62.83</td><td>61.75</td><td>63.92</td><td class="pair-high"><strong>67.75</strong></td></tr><tr><td>20K</td><td>62.00</td><td>71.67</td><td>66.00</td><td>66.67</td><td class="pair-high"><strong>72.33</strong></td><td>74.44</td><td>80.78</td><td>78.89</td><td>79.67</td><td class="pair-high"><strong>85.78</strong></td><td>71.33</td><td>78.50</td><td>75.67</td><td>76.42</td><td class="pair-high"><strong>82.42</strong></td></tr><tr><td>30K</td><td>67.67</td><td>70.67</td><td>69.33</td><td class="pair-high"><strong>72.67</strong></td><td>69.67</td><td>80.11</td><td>84.33</td><td class="pair-high"><strong>86.33</strong></td><td>83.89</td><td>83.67</td><td>77.00</td><td>80.92</td><td class="pair-high"><strong>82.08</strong></td><td>81.08</td><td>80.17</td></tr><tr><td>40K</td><td>72.00</td><td>74.00</td><td>76.00</td><td>77.00</td><td class="pair-high"><strong>78.67</strong></td><td>85.33</td><td>86.00</td><td>85.56</td><td class="pair-high"><strong>88.11</strong></td><td class="pair-high"><strong>88.11</strong></td><td>82.00</td><td>83.00</td><td>83.17</td><td>85.33</td><td class="pair-high"><strong>85.75</strong></td></tr><tr><td>50K</td><td>72.67</td><td class="pair-high"><strong>80.00</strong></td><td>79.33</td><td>79.33</td><td>78.67</td><td>86.56</td><td>86.11</td><td>87.11</td><td>88.44</td><td class="pair-high"><strong>89.89</strong></td><td>83.08</td><td>84.58</td><td>85.17</td><td>86.17</td><td class="pair-high"><strong>87.08</strong></td></tr>
 </tbody></table></div>
 </details>
-<p>从这些曲线中，可以看到两件事。</p>
-<p><b>学得更快。</b>经过 10 万小时预训练的模型，仅需 2 万步后训练便达到 82.42%。未经具身预训练的基线在第 4 万步时才达到相近的 82.00%。在这组实验中，达到约 82% 的任务成功率，经过大规模预训练的模型只用了基线一半的后训练更新步数。预训练积累的操作经验为新任务提供了一个更好的起点。即便机器人本体和操作环境发生变化，其中一部分经验依然能够被下游策略利用。</p>
-<p><b>学得更好。</b>如果预训练带来的优势仅仅体现在学习速度上，那么随着后训练不断进行，不同模型之间的差距或许会逐渐缩小。我们因此进一步看了后训练后期。训练早期，不同规模之间仍有波动：第 3 万步时，5 万小时模型的成功率为 82.08%，还略高于 10 万小时模型的 80.17%。随着后训练继续，预训练规模与下游成功率之间的关系逐渐清晰。</p>
-<div class="table-scroll"><table class="grade-table"><caption>第 5 万步时的总体成功率</caption>
-<thead><tr><th>预训练数据规模</th><th>下游任务成功率</th><th>相比 VLM 基线</th></tr></thead>
+<p>随着后训练继续进行，我们还观察到了另一个现象。在后训练早期，不同预训练规模的模型之间存在一定的性能波动，更大的预训练规模并不总是对应更高的成功率。但当后训练逐渐接近收敛时，预训练规模与下游成功率之间的关系开始变得清晰。</p>
+<figure class="pc-chart"><script type="application/json">{"type":"line","digits":2,"unit":"%","height":250,"legend":[{"key":"H30","label":"3 万小时","color":"#9C86D6","bold":false},{"key":"H50","label":"5 万小时","color":"#6F8DEA","bold":false},{"key":"H75","label":"7.5 万小时","color":"#4572E7","bold":false},{"key":"H100","label":"10 万小时","color":"#2F4F9E","bold":true}],"panels":[{"title":"相对 VLM 基线的提升","x":["10K","20K","30K","40K","50K"],"ylim":[0,13],"yticks":[0,4,8,12],"ytickFmt":"+{}%","xlabel":"后训练更新步数","series":[{"key":"H30","label":"3 万小时","color":"#9C86D6","width":2.0,"marker":"circle","values":[2.25,7.17,3.92,1.0,1.5]},{"key":"H50","label":"5 万小时","color":"#6F8DEA","width":2.1,"marker":"circle","values":[1.17,4.34,5.08,1.17,2.09]},{"key":"H75","label":"7.5 万小时","color":"#4572E7","width":2.3,"marker":"circle","values":[3.34,5.09,4.08,3.33,3.09]},{"key":"H100","label":"10 万小时","color":"#2F4F9E","width":3.0,"marker":"circle","values":[7.17,11.09,3.17,3.75,4.0]}]}]}</script></figure>
+<div class="caption">相同后训练步数下，各预训练规模相对未经具身预训练的 VLM 基线高出的成功率。</div>
+<div class="table-scroll"><table class="grade-table"><caption>50K 步后训练后的总体成功率</caption>
+<thead><tr><th>预训练数据规模</th><th>下游成功率</th></tr></thead>
 <tbody>
-<tr><td>无具身预训练</td><td>83.08%</td><td>—</td></tr>
-<tr><td>3 万小时</td><td>84.58%</td><td>+1.50%</td></tr>
-<tr><td>5 万小时</td><td>85.17%</td><td>+2.09%</td></tr>
-<tr><td>7.5 万小时</td><td>86.17%</td><td>+3.09%</td></tr>
-<tr><td>10 万小时</td><td><b>87.08%</b></td><td><b>+4.00%</b></td></tr>
+<tr><td>未经具身预训练</td><td>83.08%</td></tr>
+<tr><td>30K 小时</td><td>84.58%</td></tr>
+<tr><td>50K 小时</td><td>85.17%</td></tr>
+<tr><td>75K 小时</td><td>86.17%</td></tr>
+<tr><td>100K 小时</td><td><b>87.08%</b></td></tr>
 </tbody></table></div>
-<p>在相同的下游数据和训练预算下，随着预训练数据规模的扩大，模型的总体成功率呈现出清晰的单调增长趋势。即便已经使用了 24,000 条下游示范、进行了 5 万步后训练，不同预训练规模所带来的差异依然存在。更多的人类经验，既让机器人更早地学会了新的任务，也让它在相同的训练预算下达到了更高的成功率。</p>
-</section>
+<p>在相同的 50K 步后训练后，四个模型的成功率随预训练规模依次提高。即使经过相同且充分的下游训练，10 万小时预训练的模型仍然比 3 万小时的模型高出 2.50%。</p>
+<p>综合这两组实验，我们发现，扩大预训练规模带来的收益贯穿了机器人学习的不同阶段。它既拓展了模型在未经微调时能够完成的操作范围，也提高了模型适应下游任务的效率，并在后训练接近收敛时保留了一定的性能优势。</p>
 </section>
 </section>
 <section id="posttrain-eval">
@@ -1050,10 +1052,10 @@ farthest: "white plastic spool" (top right, smallest)</code></div></div><div cla
         <li><a href="#routing-title">样本路由</a></li>
       </ul>
     </li>
-    <li><a href="#capabilities-title">大规模预训练带来了什么？</a>
+    <li><a href="#capabilities-title">预训练规模如何影响模型能力？</a>
       <ul>
-        <li><a href="#zero-shot-title">未经微调，机器人能做什么？</a></li>
-        <li><a href="#scaling-title">规模背后的能力增长</a></li>
+        <li><a href="#zero-shot-title">预训练规模增长，模型学到了什么？</a></li>
+        <li><a href="#scaling-title">更大规模的预训练能否带来更好的下游表现？</a></li>
       </ul>
     </li>
     <li><a href="#posttrain-eval-title">从预训练到真实世界的操作</a>
