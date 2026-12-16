@@ -574,8 +574,8 @@ header.scrolled {box-shadow:0 6px 20px rgba(18,21,42,.05)}
 
 <section id="unified-repr">
 <h3 id="unified-repr-title"><span id="unified-action"></span>人机统一的动作空间</h3>
-<p>先看左图。在各自的头部相机画面里，人的双腕通常比 G02 的末端更高，也更靠近身体中线。如果直接学习绝对位置，模型需要同时适应两种不同的起始姿态。</p>
-<p>再看右图。把起点移到各自当前的手腕位置，只比较接下来一秒的运动，两组分布就重合了许多。这个观察给了我们一个简单的选择。以当前头部相机为参考系，预测双腕相对当前位置和朝向的变化。</p>
+<p>在各自的头部相机画面里，人的双腕通常比 G02 的末端更高，也更靠近身体中线。如果直接学习绝对位置，模型需要同时适应两种不同的起始姿态。</p>
+<p>把起点移到各自当前的手腕位置，只比较接下来一秒的运动，两组分布就重合了许多。这个观察给了我们一个简单的选择。以当前头部相机为参考系，预测双腕相对当前位置和朝向的变化。</p>
 <div class="pc-box pc-cov" data-cycle="5200">
 <div class="pc-seg"><button type="button" data-go="0">手停在哪里</button><button type="button" data-go="1">1 秒内如何运动</button></div>
 <div class="pc-legend cov-legend"><span class="pc-key" style="--c:#7E9BEA"><i class="sq"></i>人类第一视角（最密集 50%）</span><span class="pc-key" style="--c:#C6D3F6"><i class="sq"></i>人类第一视角（最密集 90%）</span><span class="pc-key dot" style="--c:#12152A"><i class="line"></i>G02 机器人（50%）</span><span class="pc-key dash" style="--c:#12152A"><i class="line"></i>G02 机器人（90%）</span></div>

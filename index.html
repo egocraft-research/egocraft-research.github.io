@@ -574,8 +574,8 @@ header.scrolled {box-shadow:0 6px 20px rgba(18,21,42,.05)}
 
 <section id="unified-repr">
 <h3 id="unified-repr-title"><span id="unified-action"></span>One action space for people and robots</h3>
-<p>Look at the left plot first. In each head-camera view, human wrists usually sit higher than the G02 end effectors and closer to the body midline. Learning absolute positions directly would force the model to adapt to two different starting poses at once.</p>
-<p>Now the right plot. Shift the origin to each wrist's current position and compare only the next second of motion, and the two distributions overlap much more. That observation gives a simple choice: in the current head-camera frame, predict how both wrists move relative to their current position and orientation.</p>
+<p>In each head-camera view, human wrists usually sit higher than the G02 end effectors and closer to the body midline. Learning absolute positions directly would force the model to adapt to two different starting poses at once.</p>
+<p>Shift the origin to each wrist's current position and compare only the next second of motion, and the two distributions overlap much more. That observation gives a simple choice: in the current head-camera frame, predict how both wrists move relative to their current position and orientation.</p>
 <div class="pc-box pc-cov" data-cycle="5200">
 <div class="pc-seg"><button type="button" data-go="0">Where the hands are</button><button type="button" data-go="1">How the hands move in 1 s</button></div>
 <div class="pc-legend cov-legend"><span class="pc-key" style="--c:#7E9BEA"><i class="sq"></i>Human ego, densest 50%</span><span class="pc-key" style="--c:#C6D3F6"><i class="sq"></i>Human ego, densest 90%</span><span class="pc-key dot" style="--c:#12152A"><i class="line"></i>G02 robot, 50%</span><span class="pc-key dash" style="--c:#12152A"><i class="line"></i>G02 robot, 90%</span></div>
