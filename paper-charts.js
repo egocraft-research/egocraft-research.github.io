@@ -753,14 +753,35 @@
     }));
   }
 
-  const slotIO = 'IntersectionObserver' in window && !reduce ? new IntersectionObserver(es => {
-    for (const e of es) e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause();
+  const attach = v => {
+    if (v.getAttribute('src') || !v.dataset.src) return;
+    v.preload = 'auto';
+    v.src = v.dataset.src;
+  };
+  const playWhenReady = v => {
+    v.dataset.wantPlay = '1';
+    if (v.readyState >= 3) { v.play().catch(() => {}); return; }
+    if (v.dataset.arming) return;
+    v.dataset.arming = '1';
+    v.addEventListener('canplay', () => {
+      delete v.dataset.arming;
+      if (v.dataset.wantPlay === '1') v.play().catch(() => {});
+    }, {once: true});
+  };
+  const stop = v => { delete v.dataset.wantPlay; v.pause(); };
+  // Fetch a clip shortly before it scrolls in, and only decode it while it is on screen.
+  const nearIO = 'IntersectionObserver' in window && !reduce ? new IntersectionObserver(es => {
+    for (const e of es) if (e.isIntersecting) attach(e.target);
+  }, {rootMargin: '500px 0px'}) : null;
+  const playIO = 'IntersectionObserver' in window && !reduce ? new IntersectionObserver(es => {
+    for (const e of es) e.isIntersecting ? (attach(e.target), playWhenReady(e.target)) : stop(e.target);
   }, {threshold: .4}) : null;
   for (const slot of document.querySelectorAll('.video-slot[data-src]')) {
     if (!slot.dataset.src) continue;
     const frame = slot.querySelector('.vs-frame');
     const v = document.createElement('video');
-    Object.assign(v, {src: slot.dataset.src, muted: true, loop: true, playsInline: true, controls: true, preload: 'metadata'});
+    v.dataset.src = slot.dataset.src;
+    Object.assign(v, {muted: true, loop: true, playsInline: true, controls: true, preload: 'none'});
     if (slot.dataset.poster) v.poster = slot.dataset.poster;
     const cap = document.createElement('figcaption');
     if (frame.classList.contains('ours')) cap.classList.add('ours');
@@ -768,7 +789,14 @@
     frame.replaceWith(v);
     slot.appendChild(cap);
     slot.classList.add('filled');
-    if (slotIO) slotIO.observe(v);
+    if (nearIO) nearIO.observe(v);
+    if (playIO) playIO.observe(v);
+    else attach(v);
+  }
+  for (const v of document.querySelectorAll('.pc-ood video[data-src]')) {
+    if (nearIO) nearIO.observe(v);
+    if (playIO) playIO.observe(v);
+    else attach(v);
   }
 
   /* ---------- cut-out videos: VP9 with alpha where supported; Safari keeps the MP4 on the page colour ---------- */
@@ -934,14 +962,20 @@
   if (lh) {
     const panels = [...lh.querySelectorAll('.lh-panel')];
     const steps = [...lh.querySelectorAll('.pc-steps button')];
+    const arm = vid => {
+      if (!vid.getAttribute('src') && vid.dataset.src) { vid.preload = 'auto'; vid.src = vid.dataset.src; }
+    };
     const go = i => {
       const n = (i + panels.length) % panels.length;
       panels.forEach((p, k) => {
         const on = k === n;
         p.classList.toggle('on', on);
         const vid = p.querySelector('video');
-        if (on) { if (!p.dataset.held) vid.play().catch(() => {}); }
-        else vid.pause();
+        if (!on) { vid.pause(); return; }
+        arm(vid);
+        if (p.dataset.held) return;
+        if (vid.readyState >= 3) vid.play().catch(() => {});
+        else vid.addEventListener('canplay', () => { if (p.classList.contains('on') && !p.dataset.held) vid.play().catch(() => {}); }, {once: true});
       });
       steps.forEach((b, k) => b.setAttribute('aria-pressed', k === n ? 'true' : 'false'));
     };
@@ -955,8 +989,13 @@
         const p = panels.find(p => p.classList.contains('on'));
         const vid = p && p.querySelector('video');
         if (!vid) return;
-        if (es[0].isIntersecting) { if (!p.dataset.held) vid.play().catch(() => {}); }
-        else vid.pause();
+        if (es[0].isIntersecting) {
+          if (!vid.getAttribute('src') && vid.dataset.src) { vid.preload = 'auto'; vid.src = vid.dataset.src; }
+          if (!p.dataset.held) {
+            if (vid.readyState >= 3) vid.play().catch(() => {});
+            else vid.addEventListener('canplay', () => { if (p.classList.contains('on') && !p.dataset.held) vid.play().catch(() => {}); }, {once: true});
+          }
+        } else vid.pause();
       }, {threshold: .4}).observe(lh);
     }
   }
