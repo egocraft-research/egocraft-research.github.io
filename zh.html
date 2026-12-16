@@ -574,7 +574,8 @@ header.scrolled {box-shadow:0 6px 20px rgba(18,21,42,.05)}
 
 <section id="unified-repr">
 <h3 id="unified-repr-title"><span id="unified-action"></span>人机统一的动作空间</h3>
-<p>我们以当前头部相机为参考系，将动作表示为双腕在未来 1 秒内相对当前位置的运动变化。在这一坐标系下，人与机器人的差异主要在于手停在哪里，而非如何运动——采用相对动作恰好消除了这一偏移。</p>
+<p>先看左图。在各自的头部相机画面里，人的双腕通常比 G02 的末端更高，也更靠近身体中线。如果直接学习绝对位置，模型需要同时适应两种不同的起始姿态。</p>
+<p>再看右图。把起点移到各自当前的手腕位置，只比较接下来一秒的运动，两组分布就重合了许多。这个观察给了我们一个简单的选择。以当前头部相机为参考系，预测双腕相对当前位置和朝向的变化。</p>
 <div class="pc-box pc-cov" data-cycle="5200">
 <div class="pc-seg"><button type="button" data-go="0">手停在哪里</button><button type="button" data-go="1">1 秒内如何运动</button></div>
 <div class="pc-legend cov-legend"><span class="pc-key" style="--c:#7E9BEA"><i class="sq"></i>人类第一视角（最密集 50%）</span><span class="pc-key" style="--c:#C6D3F6"><i class="sq"></i>人类第一视角（最密集 90%）</span><span class="pc-key dot" style="--c:#12152A"><i class="line"></i>G02 机器人（50%）</span><span class="pc-key dash" style="--c:#12152A"><i class="line"></i>G02 机器人（90%）</span></div>
@@ -583,12 +584,12 @@ header.scrolled {box-shadow:0 6px 20px rgba(18,21,42,.05)}
 <img class="mot" data-view="1" src="figures/paper-coverage-motion.webp" alt="人类第一视角与 G02 机器人的 1 秒手腕位移" width="1481" height="711" loading="lazy">
 </div>
 <div class="pc-stage">
-<div class="pc-take" data-view="0">在<b>以头部相机为参考系的绝对位置</b>上，两者分布差异明显：人类手腕通常比 G02 末端更高，也更靠近身体中线。</div>
-<div class="pc-take" data-view="1">而在<b>以头部相机为参考系的 1 秒内相对运动</b>上，两者高度重合，人类数据覆盖了机器人的绝大部分运动范围。可见差距仅源于手部位置的静态偏移，相对动作正好将其消除。</div>
+<div class="pc-take" data-view="0">在各自的头部相机画面里，人的双腕通常比 G02 的末端更高，也更靠近身体中线。直接学习绝对位置，就要同时适应两种起始姿态。</div>
+<div class="pc-take" data-view="1">把起点移到各自当前的手腕位置，只比较接下来一秒的运动，两组分布就重合了许多。</div>
 </div>
 </div>
 <div class="caption">头部相机坐标系下的人类与 G02 手腕运动分布。色块表示人类数据最密集的 50% 与 90% 区域，线条为机器人数据的对应范围。</div>
-<p>不同来源的数据在动作空间上并不统一：第一视角人类视频中的手腕位姿由运动中的头部相机估计得到，真机轨迹则来自基座坐标系下的关节编码器，末端执行器也从单自由度夹爪到 20 自由度灵巧手不等。若简单地将各本体的原始动作向量补零对齐，同一维度在不同本体上就会对应不同的物理含义。因此，我们构建了语义对齐的 52 维统一动作空间：左右手各包含 3 维相对位置、3 维相对旋转和 20 维末端指令；本体状态沿用相同排布，仅将相对变化替换为当前时刻的绝对位姿。</p>
+<p>左右两侧各用 3 维平移、3 维旋转和 20 维末端指令，共 52 维。状态沿用同一排列，记录当前的绝对位姿。统一的表示为不同末端留出了相应的位置。具体训练哪些维度，取决于这条样本能提供哪些可靠标签。</p>
 <div class="pc-box pc-channels"><script type="application/json">{"sides": ["左", "右"], "groups": [["Δ 位置", 3], ["Δ 旋转", 3], ["末端执行器指令（20 维）", 20]], "embodiments": {"human": {"color": "#8659AB", "fill": [3, 3, 0], "note": "<b>人类第一视角</b>：52 维中仅填充 {n} 维，对应双腕位姿。第一视角视频的手指跟踪噪声过大，腕部级监督的跨本体迁移效果更好。"}, "gripper": {"color": "#4572E7", "fill": [3, 3, 1], "note": "<b>SP-90D 平行夹爪</b>：52 维中填充 {n} 维，包括双腕位姿及每侧 1 维开合宽度。"}, "wuji": {"color": "#2E9C95", "fill": [3, 3, 20], "note": "<b>WUJI 灵巧手</b>：填满全部 {n} 维，包括双腕位姿及每侧 20 维手指关节角。"}}}</script>
 <div class="pc-seg"><button type="button" data-emb="human">人类第一视角</button><button type="button" data-emb="gripper">SP-90D 夹爪</button><button type="button" data-emb="wuji">WUJI 灵巧手</button></div>
 <div class="ch-grid"></div>

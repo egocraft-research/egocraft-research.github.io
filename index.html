@@ -574,7 +574,8 @@ header.scrolled {box-shadow:0 6px 20px rgba(18,21,42,.05)}
 
 <section id="unified-repr">
 <h3 id="unified-repr-title"><span id="unified-action"></span>One action space for people and robots</h3>
-<p>We represent actions as each wrist's displacement over the next second, relative to its current pose, in the current head-camera frame. In this frame, humans and robots differ mostly in where their hands sit, not in how they move—and relative actions cancel that static offset.</p>
+<p>Look at the left plot first. In each head-camera view, human wrists usually sit higher than the G02 end effectors and closer to the body midline. Learning absolute positions directly would force the model to adapt to two different starting poses at once.</p>
+<p>Now the right plot. Shift the origin to each wrist's current position and compare only the next second of motion, and the two distributions overlap much more. That observation gives a simple choice: in the current head-camera frame, predict how both wrists move relative to their current position and orientation.</p>
 <div class="pc-box pc-cov" data-cycle="5200">
 <div class="pc-seg"><button type="button" data-go="0">Where the hands are</button><button type="button" data-go="1">How the hands move in 1 s</button></div>
 <div class="pc-legend cov-legend"><span class="pc-key" style="--c:#7E9BEA"><i class="sq"></i>Human ego, densest 50%</span><span class="pc-key" style="--c:#C6D3F6"><i class="sq"></i>Human ego, densest 90%</span><span class="pc-key dot" style="--c:#12152A"><i class="line"></i>G02 robot, 50%</span><span class="pc-key dash" style="--c:#12152A"><i class="line"></i>G02 robot, 90%</span></div>
@@ -583,12 +584,12 @@ header.scrolled {box-shadow:0 6px 20px rgba(18,21,42,.05)}
 <img class="mot" data-view="1" src="figures/paper-coverage-motion.webp" alt="One-second wrist displacement of human ego and G02 robot data" width="1481" height="711" loading="lazy">
 </div>
 <div class="pc-stage">
-<div class="pc-take" data-view="0">In <b>head-camera-frame absolute position</b>, the two distributions diverge: human wrists sit higher and closer to the body midline than G02 end effectors.</div>
-<div class="pc-take" data-view="1">In <b>1-second relative motion in the head camera frame</b>, human wrist motion overlaps closely with G02 and covers most of its workspace range. The gap is simply a static offset in hand placement, which relative actions cancel out.</div>
+<div class="pc-take" data-view="0">In each head-camera view, human wrists sit higher than the G02 end effectors and closer to the body midline. Absolute positions would ask the model to adapt to two starting poses.</div>
+<div class="pc-take" data-view="1">Move the origin to each wrist's current position and compare only the next second of motion: the two distributions overlap much more.</div>
 </div>
 </div>
 <div class="caption">Human and G02 wrist motion in the head frame. Shaded regions: densest 50% and 90% of human data; lines: the same for robot data.</div>
-<p>Human videos and robot trajectories live in different action spaces: human wrist poses are estimated in a moving head camera, robot poses come from base-frame joint encoders, and end effectors range from a 1-DoF gripper to a 20-DoF dexterous hand. Simply zero-padding each embodiment's native action vector to a fixed length would assign different physical meanings to the same channel. Instead, we define a semantically aligned 52-D action space: for each hand, 3-D relative position, 3-D relative rotation, and 20-D end-effector commands. Proprioceptive state follows the same layout, replacing relative deltas with current absolute poses.</p>
+<p>Each side uses 3D translation, 3D rotation, and a 20D end-effector command, 52 dimensions in all. State keeps the same layout and records the current absolute pose. The shared representation reserves the matching slots for different end effectors. Which dimensions are trained depends on which reliable labels that sample can provide.</p>
 <div class="pc-box pc-channels"><script type="application/json">{"sides": ["Left", "Right"], "groups": [["Δ position", 3], ["Δ rotation", 3], ["End-effector command (20)", 20]], "embodiments": {"human": {"color": "#8659AB", "fill": [3, 3, 0], "note": "<b>Human ego</b>: {n} of 52 channels (both wrists only). Egocentric finger tracking is noisy, and wrist-only supervision transfers better."}, "gripper": {"color": "#4572E7", "fill": [3, 3, 1], "note": "<b>SP-90D parallel gripper</b>: {n} of 52 channels, wrist pose plus one opening-width channel per side."}, "wuji": {"color": "#2E9C95", "fill": [3, 3, 20], "note": "<b>WUJI dexterous hand</b>: all {n} channels, wrist pose plus 20 finger-joint angles per side."}}}</script>
 <div class="pc-seg"><button type="button" data-emb="human">Human ego</button><button type="button" data-emb="gripper">SP-90D gripper</button><button type="button" data-emb="wuji">WUJI hand</button></div>
 <div class="ch-grid"></div>
