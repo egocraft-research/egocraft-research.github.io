@@ -85,6 +85,16 @@
     const all = [];
     const highlight = key => all.forEach(({g, k}) => g.classList.toggle('dim', key != null && k !== key));
     if (spec.legend) legend(root, spec.legend, highlight);
+    if (spec.callouts) {
+      const row = document.createElement('div');
+      row.className = 'pc-callouts';
+      spec.callouts.forEach(c => {
+        const card = document.createElement('article');
+        card.innerHTML = `<b>${c.k}</b><span>${c.t}</span><small>${c.s}</small>`;
+        row.appendChild(card);
+      });
+      root.appendChild(row);
+    }
     const host = document.createElement('div');
     host.className = 'pc-panels';
     root.appendChild(host);
@@ -182,6 +192,32 @@
             label(mg, fmt(vals[i], se.digits ?? spec.digits), {x: X(x), y: Y(vals[i]) + off, 'text-anchor': 'middle', class: 'pv', fill: se.color});
           }
         });
+      });
+      (p.marks || []).forEach((mk, mi) => {
+        const g = svg('g', {class: 'pc-marks'}, s);
+        const head = (x, y, dx, dy, color) => {
+          const len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, px = -uy, py = ux, L = 8, w = 3.6;
+          const bx = x - ux * L, by = y - uy * L;
+          svg('path', {d: `M${x} ${y}L${bx + px * w} ${by + py * w}L${bx - px * w} ${by - py * w}Z`, fill: color}, g);
+        };
+        if (mk.type === 'h') {
+          const y = Y(mk.y), x0 = X(mk.i0), x1 = X(mk.i1);
+          svg('path', {d: `M${x0} ${y}H${x1 - 9}`, fill: 'none', stroke: mk.color, 'stroke-width': 1.6, 'stroke-dasharray': '4 3'}, g);
+          head(x1, y, 1, 0, mk.color);
+          const lx = (x0 + x1) / 2;
+          svg('rect', {x: lx - 16, y: y - 24, width: 32, height: 16, rx: 8, fill: mk.color}, g);
+          label(g, mk.label, {x: lx, y: y - 12, 'text-anchor': 'middle', class: 'tag-tx'});
+        } else if (mk.type === 'v') {
+          const x = X(mk.i) + 14, y0 = Y(mk.y0), y1 = Y(mk.y1);
+          const id = `mkGrad${pi}-${mi}`;
+          const defs = svg('defs', {}, g);
+          const lg = svg('linearGradient', {id, x1: x, y1: y0, x2: x, y2: y1, gradientUnits: 'userSpaceOnUse'}, defs);
+          svg('stop', {offset: '0%', 'stop-color': mk.from}, lg);
+          svg('stop', {offset: '100%', 'stop-color': mk.to}, lg);
+          svg('path', {d: `M${x - 5} ${y0}h10M${x} ${y0}V${y1 + 9}M${x - 5} ${y1}h10`, fill: 'none', stroke: `url(#${id})`, 'stroke-width': 1.8}, g);
+          head(x, y1, 0, -1, mk.to);
+          label(g, mk.label, {x, y: y1 - 8, 'text-anchor': 'middle', class: 'tag', fill: mk.to});
+        }
       });
     }
     render();

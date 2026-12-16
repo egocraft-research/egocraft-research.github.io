@@ -38,6 +38,17 @@
 @keyframes pcReveal {from {clip-path:inset(0 100% 0 0)} to {clip-path:inset(0 0 0 0)}}
 @keyframes pcPop {from {opacity:0; transform:scale(0)}}
 
+.pc-callouts {display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:2px 0 12px}
+.pc-callouts article {border:1px solid #e3e8f3; border-radius:12px; padding:10px 12px 11px; background:#f6f8fd}
+.pc-callouts b {display:block; font-size:22px; line-height:1.15; letter-spacing:-.03em; color:#2F4F9E}
+.pc-callouts span {display:block; margin-top:3px; color:#2c3854; font-size:13.5px; line-height:1.4}
+.pc-callouts small {display:block; margin-top:2px; color:#6a7088; font-size:12.5px}
+@media (max-width:640px) {.pc-callouts {grid-template-columns:1fr}}
+.pc-marks .tag {font-size:12px; font-weight:750; stroke:none}
+.pc-marks .tag-tx {fill:#fff; stroke:none; font-size:12px; font-weight:750}
+.pc-chart:not(.pc-play) .pc-marks {opacity:0}
+.pc-chart.pc-play .pc-marks {animation:pcFade .45s ease .85s both}
+@keyframes pcFade {from {opacity:0} to {opacity:1}}
 .pc-legend {display:flex; flex-wrap:wrap; gap:6px 18px; margin:0 0 10px; font-size:13.5px; line-height:1.4; color:#3a4560}
 .pc-key {display:inline-flex; align-items:center; gap:7px; cursor:default; border-radius:6px; padding:1px 4px; outline:none}
 .pc-key[tabindex] {cursor:pointer}
