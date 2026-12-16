@@ -781,13 +781,12 @@ farthest: "white plastic spool" (top right, smallest)</code></div></div><div cla
 <tr><td>100K hours</td><td><b>87.08%</b></td><td><b>+4.00%</b></td></tr>
 </tbody></table></div>
 <p>With the same downstream data and the same training budget, overall success rises monotonically with pre-training scale. The gap is still there after 24,000 demonstrations and 50K updates. More human experience both teaches the new task sooner and reaches a higher success rate under the same budget.</p>
-<p><b>From scale to the real world.</b> The experiments above show the same growth from three sides. During pre-training, predictions of action, future vision, and embodied question answering keep improving. In zero-shot execution, the robot completes more kinds of tasks and repeats the skills it has more reliably. In transfer, it adapts to a new task sooner and does better under the same budget. In simulation, tens of thousands of high-quality demonstrations are relatively easy to obtain. In the real world, collecting them costs a great deal of time and human effort. If a robot can be given only a few dozen real demonstrations, how far can a hundred thousand hours of human experience still take it?</p>
 </section>
 </section>
 </section>
 <section id="posttrain-eval">
 <h2 id="posttrain-eval-title">From Pre-training to Real-World Manipulation</h2>
-<p>The question now moves to the real robot. With only a few dozen to a hundred demonstrations, how far does a hundred thousand hours of human experience still go? We look at that on G02, across three suites and 14 tasks:</p>
+<p>Next, we evaluate the overall gains brought by EgoCraft pre-training in downstream post-training across three task suites comprising 14 real-world tasks in total:</p>
 <ul>
 <li><b>Few-shot adaptation (4 tasks, SP-90D gripper):</b> designed primarily to measure data efficiency across non-rigid manipulation, precision insertion, and simple multi-step operations.</li>
 <li><b>Dexterous manipulation (6 tasks, 20-DoF WUJI hand):</b> testing cross-embodiment transfer to multi-fingered grasping, tool use, and fine placement.</li>
