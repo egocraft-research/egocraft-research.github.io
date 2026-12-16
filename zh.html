@@ -834,60 +834,103 @@ farthest: "white plastic spool" (top right, smallest)</code></div></div><div cla
 </section>
 <section id="ablations"><span id="pretraining-ablations"></span><span id="ablation-studies"></span>
 <h2 id="ablations-title">什么决定了人类经验的迁移效果？</h2>
-<p>每组消融仅变动单一设计项。除另有说明外，实验均在 G02 真机上开展，每项任务评测 25 次（5 种摆放位置 × 各 5 次）。</p>
+<p>大规模人类第一视角数据为机器人学习提供了丰富的操作经验。然而，在构建 EgoCraft 的过程中，我们逐渐意识到，如何利用这些数据，与收集多少数据同样重要。</p>
+<p>人类操作过程中，哪些信息值得机器人学习？当动作标注不够准确，甚至完全缺失时，这些视频是否仍然具有价值？而当我们同时拥有人类数据和真机数据时，又应该如何组织它们的训练？</p>
+<p>围绕这些问题，我们开展了一系列消融实验，尝试理解影响人类操作经验迁移的关键因素。</p>
+<p>除特别说明外，以下真机实验均在 G02 平台上进行，每项任务在 5 种不同的物体摆放位置下各评测 5 次，共计 25 次。</p>
 <section id="mano-ablation">
-<h3 id="mano-ablation-title">Q1　引入手部表征可以提升灵巧操作的能力吗？</h3>
-<p>直觉上，人的手比一只手腕的位置和朝向丰富得多，把人的手部表征加进监督，应该是更对的信号。我们因此做了一组对照：从人类视频里引入这一表征，用 MANO 的主成分作为拟合目标，再对齐到 52 维动作空间里。对照只监督手腕，也就是每只手的位置和旋转，一共 12 个数。</p>
+<h3 id="mano-ablation-title">Q1　机器人需要学习人类的手指动作吗？</h3>
+<p>在观察一个人拿起杯子的过程中，我们既能看到手腕如何接近杯子，也能看到手指如何逐渐张开、贴合杯壁并完成抓握。</p>
+<p>对于配备多指灵巧手的机器人而言，这些细粒度的手指动作似乎尤其值得学习。相比仅仅提供手腕的位置和朝向，保留完整的手部姿态，能否让机器人从人类视频中学到更多的操作技能？</p>
+<p>我们首先尝试从人类第一视角视频中恢复手部姿态，利用 MANO 模型的主成分参数描述手指关节的运动，并将其对齐至统一的 52 维动作空间。</p>
 <p class="mano-legend"><span><i class="l"></i>左手</span><span><i class="r"></i>右手</span></p>
 <div class="mano-eps"><figure><b>(a) 叠衣服</b><div class="mano-frames"><img src="figures/mano_vis/ep1_fold_0.jpg?v=153" alt="(a) 叠衣服" width="640" height="400" loading="lazy"><img src="figures/mano_vis/ep1_fold_1.jpg?v=153" alt="(a) 叠衣服" width="640" height="400" loading="lazy"><img src="figures/mano_vis/ep1_fold_2.jpg?v=153" alt="(a) 叠衣服" width="640" height="400" loading="lazy"><img src="figures/mano_vis/ep1_fold_3.jpg?v=153" alt="(a) 叠衣服" width="640" height="400" loading="lazy"></div></figure><figure><b>(b) 搭积木</b><div class="mano-frames"><img src="figures/mano_vis/ep2_blocks_0.jpg?v=153" alt="(b) 搭积木" width="640" height="400" loading="lazy"><img src="figures/mano_vis/ep2_blocks_1.jpg?v=153" alt="(b) 搭积木" width="640" height="400" loading="lazy"><img src="figures/mano_vis/ep2_blocks_2.jpg?v=153" alt="(b) 搭积木" width="640" height="400" loading="lazy"><img src="figures/mano_vis/ep2_blocks_3.jpg?v=153" alt="(b) 搭积木" width="640" height="400" loading="lazy"></div></figure><figure><b>(c) 家电维护</b><div class="mano-frames"><img src="figures/mano_vis/ep3_appliance_0.jpg?v=153" alt="(c) 家电维护" width="640" height="400" loading="lazy"><img src="figures/mano_vis/ep3_appliance_1.jpg?v=153" alt="(c) 家电维护" width="640" height="400" loading="lazy"><img src="figures/mano_vis/ep3_appliance_2.jpg?v=153" alt="(c) 家电维护" width="640" height="400" loading="lazy"><img src="figures/mano_vis/ep3_appliance_3.jpg?v=153" alt="(c) 家电维护" width="640" height="400" loading="lazy"></div></figure><figure><b>(d) 厨房清洁</b><div class="mano-frames"><img src="figures/mano_vis/ep4_kitchen_0.jpg?v=153" alt="(d) 厨房清洁" width="640" height="400" loading="lazy"><img src="figures/mano_vis/ep4_kitchen_1.jpg?v=153" alt="(d) 厨房清洁" width="640" height="400" loading="lazy"><img src="figures/mano_vis/ep4_kitchen_2.jpg?v=153" alt="(d) 厨房清洁" width="640" height="400" loading="lazy"><img src="figures/mano_vis/ep4_kitchen_3.jpg?v=153" alt="(d) 厨房清洁" width="640" height="400" loading="lazy"></div></figure></div>
 <div class="caption">四段 MaxInsights 数据上的逐帧 MANO 网格。蓝色是左手，绿色是右手。</div>
-<p>两个 checkpoint 共用同一套预训练配方和同一个未来视觉目标，后训练步数也相同。评测是四项 G02、WUJI 灵巧手任务：放入容器、叠碗、插吸管、擦白板，每项 25 次。</p>
+<p>作为对照，我们训练了另一个仅使用双腕位姿进行人类动作监督的模型，每只手只保留三维位置和三维旋转。两个模型采用相同的预训练配置、未来视觉预测目标和后训练步数，并在搭载 WUJI 灵巧手的 G02 上进行评测。</p>
 <figure class="pc-chart"><script type="application/json">{"type":"bars","groupLines":2,"shadeLast":true,"unit":"%","barWidth":30,"series":[{"key":"W","label":"仅腕部位姿","color":"#4572E7","bold":true},{"key":"H","label":"腕部位姿 + 手指关节","color":"#C4B3ED"}],"groups":["放入容器","叠碗","插吸管","擦白板","总体"],"metrics":[{"ymax":100,"yticks":[0,25,50,75,100],"tickUnit":"%","label":"完整成功率","values":{"W":[44,44,4,0,23],"H":[24,24,0,0,12]}},{"ymax":100,"yticks":[0,25,50,75,100],"tickUnit":"%","label":"步骤完成度","values":{"W":[58,50,36,42,46.5],"H":[28,56,32,33,37.3]}}],"note":"G02 配 WUJI 灵巧手 · 每项任务 25 次试验"}</script></figure>
 <div class="caption">手部动作表示消融对比，可切换查看完整成功率与步骤完成度。</div>
-<p>加上手指目标后，总体完整成功率从 23% 降到 12%。嘈杂的手指标签把共享的臂–手通路往互相冲突的方向拉，多出来的细节并没有变成机器人能够做完的抓取。</p>
-<p>在放入容器、插吸管和擦白板上，仅腕部也完成了更多中间步骤。叠碗把这个差距表现得最清楚：手指监督在步骤上稍走得更远（56% 对 50%），完整成功率却只有 24%，仅腕部是 44%。因此人类数据只监督手腕。</p>
+<p>结果与我们的最初预期有所不同。加入手指动作监督后，四项灵巧操作任务的平均成功率从 23% 下降至 12%。</p>
+<p>叠碗任务中的现象尤其有意思。加入手指监督后，模型的平均步骤完成度从 50% 提高至 56%，但最终成功率却从 44% 下降至 24%。机器人能够完成更多的中间步骤，却更难完成整个任务。</p>
 <div class="vs-grid" style="--cols:4"><figure class="video-slot" data-src="media/hand/bowls-wrist.mp4?v=153" data-poster="media/hand/bowls-wrist.jpg?v=153"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>叠碗 · 仅腕部位姿</b><small>一只碗被放进另一只，叠好后松手（44%）。</small></div></figure><figure class="video-slot" data-src="media/hand/bowls-finger.mp4?v=153" data-poster="media/hand/bowls-finger.jpg?v=153"><div class="vs-frame"><span class="vs-icon">▶</span><b>叠碗 · 腕部 + 手指</b><small>手伸到碗边，三只碗始终分开（24%）。</small></div></figure><figure class="video-slot" data-src="media/hand/straw-wrist.mp4?v=153" data-poster="media/hand/straw-wrist.jpg?v=153"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>插吸管 · 仅腕部位姿</b><small>吸管送到杯沿，随后松手，没有留在杯里（4%）。</small></div></figure><figure class="video-slot" data-src="media/hand/straw-finger.mp4?v=153" data-poster="media/hand/straw-finger.jpg?v=153"><div class="vs-frame"><span class="vs-icon">▶</span><b>插吸管 · 腕部 + 手指</b><small>吸管一直握在手里，没有进入杯子（0%）。</small></div></figure></div>
+<p>一种可能的解释是，人手与机器人灵巧手在运动学结构、关节自由度以及接触方式上都存在差异。同时，第一视角视频中的手指经常受到物体和其他手指的遮挡，使得精细手部姿态的估计更加困难。</p>
+<p>相比之下，手腕轨迹保留了人类操作中的空间运动信息，也更容易在不同本体之间建立对应关系。</p>
+<p>因此，在当前的 EgoCraft 中，我们仅使用人类的双腕位姿进行动作监督，将具体的手指控制留给机器人自身的示范数据来学习。</p>
 </section>
 <section id="vision-only-ablation">
-<h3 id="vision-only-ablation-title">Q2　视觉预测能有效利用无动作视频数据吗？</h3>
+<h3 id="vision-only-ablation-title">Q2　没有动作标注的视频，机器人还能从中学到什么？</h3>
+<p>手指姿态估计遇到的问题，在更大规模的人类视频中同样存在。</p>
+<p>由于遮挡、快速运动和视角变化，我们很难为每一段视频都恢复出可靠的动作轨迹。然而，即使无法准确估计人的动作，我们依然能够从画面中观察到物体如何移动、场景如何变化，以及一次操作最终产生了怎样的结果。</p>
+<p>这些信息能否同样被机器人利用？</p>
+<p>在 EgoCraft 中，未来视觉预测为利用这类视频提供了一种途径。但这里还有一个值得区分的问题。视觉预测本身能带来多少收益？额外引入大量无动作标注的视频，又能带来多少收益？</p>
+<p>为此，我们比较了四种训练方式。</p>
+<ul>
+<li><b>纯动作监督。</b>预训练和后训练均仅学习动作预测。</li>
+<li><b>后训练加入视觉预测。</b>仅在后训练阶段引入未来视觉预测目标。</li>
+<li><b>动作与视觉联合预训练。</b>在同一批具有动作标注的数据上同时学习两种预测任务。</li>
+<li><b>进一步引入无动作视频。</b>在联合预训练的基础上，利用额外的人类视频学习未来视觉预测。</li>
+</ul>
+<p>为了考察模型能否适应训练中未曾见过的视觉变化，我们将所有模型置于常规光照下进行后训练，并在测试时主动改变环境。</p>
 <div class="pc-ood-wrap"><figure class="pc-ood"><div><video data-src="media/setup/ood-front.mp4?v=153" poster="media/setup/ood-front.jpg?v=153" width="496" height="826" muted loop playsinline preload="none"></video><span>正面</span></div><div><video data-src="media/setup/ood-side.mp4?v=153" poster="media/setup/ood-side.jpg?v=153" width="496" height="616" muted loop playsinline preload="none"></video><span>侧面</span></div></figure>
 <div class="caption">视觉 OOD 测试环境（正视与侧视）：调暗室内灯光，并在机器人头顶加装旋转投影灯。</div></div>
-<p>未来视觉预测对预训练的增益可能来自两方面：一是在带动作标注的数据上充当辅助损失，二是让模型能够利用缺乏可靠动作标注的额外第一视角视频。EgoCraft 同时兼顾两者，我们设置四组对照方案加以拆解：(i) 预训练与后训练均仅用动作监督；(ii) 纯动作预训练，仅在后训练加入视觉预测；(iii) 在同一批带标注数据上联合预训练动作与视觉；(iv) 在联合预训练基础上，进一步混入额外的无动作视频。</p>
-<p>四组方案均在 G02 上评测四项任务（面包放进烤面包机、叠碗、扫垃圾、叠衣服），每项 25 次试验。所有策略均在常规光照下后训练；测试时调暗室内灯光，用机器人头顶的旋转投影灯向桌面、物体与夹爪投射流动彩斑，同时在背景中增设杂物干扰。</p>
+<p>我们调暗室内灯光，在机器人头顶安装旋转投影灯，让不断变化的彩色光斑覆盖桌面、物体和夹爪，同时在背景中加入额外的杂物。</p>
 <figure class="pc-chart"><script type="application/json">{"type":"line","digits":0,"unit":"%","height":240,"rows":[[0,1],[2,3]],"legend":[{"key":"B2","label":"纯动作预训练 + 视觉 SFT","color":"#9EA4B8","dash":1},{"key":"B1","label":"纯动作","color":"#8E75CE","dash":1},{"key":"E","label":"视觉预训练","color":"#7FA0F0","dash":0},{"key":"C","label":"视觉预训练 + 无动作视频","color":"#2E5CE0","dash":0}],"panels":[{"title":"(a) 面包放进烤面包机","x":["抓取","放入"],"weight":0.95,"ylim":[0,100],"yticks":[0,25,50,75,100],"ylabel":"阶段进度（%）","series":[{"key":"B2","label":"纯动作预训练 + 视觉 SFT","color":"#9EA4B8","dash":"2 3","marker":"tri","width":1.8,"values":[64,20]},{"key":"B1","label":"纯动作","color":"#8E75CE","dash":"6 4","marker":"square","width":2,"values":[74,42]},{"key":"E","label":"视觉预训练","color":"#7FA0F0","marker":"diamond","width":2.2,"values":[96,48]},{"key":"C","label":"视觉预训练 + 无动作视频","color":"#2E5CE0","marker":"circle","width":3,"values":[100,70]}]},{"title":"(b) 叠碗","x":["左碗","右碗"],"weight":0.95,"ylim":[0,100],"yticks":[0,25,50,75,100],"ylabel":null,"series":[{"key":"B2","label":"纯动作预训练 + 视觉 SFT","color":"#9EA4B8","dash":"2 3","marker":"tri","width":1.8,"values":[36,24]},{"key":"B1","label":"纯动作","color":"#8E75CE","dash":"6 4","marker":"square","width":2,"values":[64,48]},{"key":"E","label":"视觉预训练","color":"#7FA0F0","marker":"diamond","width":2.2,"values":[52,48]},{"key":"C","label":"视觉预训练 + 无动作视频","color":"#2E5CE0","marker":"circle","width":3,"values":[92,62]}]},{"title":"(c) 扫垃圾","x":["拿扫帚","换手","拿簸箕","清扫","倒入"],"weight":1.75,"ylim":[0,100],"yticks":[0,25,50,75,100],"ylabel":"阶段进度（%）","series":[{"key":"B2","label":"纯动作预训练 + 视觉 SFT","color":"#9EA4B8","dash":"2 3","marker":"tri","width":1.8,"values":[64,56,56,32,12]},{"key":"B1","label":"纯动作","color":"#8E75CE","dash":"6 4","marker":"square","width":2,"values":[88,64,56,36,24]},{"key":"E","label":"视觉预训练","color":"#7FA0F0","marker":"diamond","width":2.2,"values":[96,88,88,62,20]},{"key":"C","label":"视觉预训练 + 无动作视频","color":"#2E5CE0","marker":"circle","width":3,"values":[100,76,76,50,24]}]},{"title":"(d) 叠衣服","x":["第一折","第二折","放置"],"weight":1.15,"ylim":[0,100],"yticks":[0,25,50,75,100],"ylabel":null,"series":[{"key":"B2","label":"纯动作预训练 + 视觉 SFT","color":"#9EA4B8","dash":"2 3","marker":"tri","width":1.8,"values":[68,22,4]},{"key":"B1","label":"纯动作","color":"#8E75CE","dash":"6 4","marker":"square","width":2,"values":[66,20,2]},{"key":"E","label":"视觉预训练","color":"#7FA0F0","marker":"diamond","width":2.2,"values":[62,22,0]},{"key":"C","label":"视觉预训练 + 无动作视频","color":"#2E5CE0","marker":"circle","width":3,"values":[58,18,0]}]}]}</script></figure>
 <div class="caption">视觉 OOD 扰动下的分阶段进度（每项任务 25 次试验）。悬停图例可单独查看对应方案。</div>
-<p class="finding">若仅充当辅助损失，视觉预测对端到端 OOD 成功率几乎没有提升（25% 对比 26%）；若只在后训练阶段临时加入，反而会拖累表现。</p>
 <figure class="pc-chart"><script type="application/json">{"type":"bars","groupLines":2,"shadeLast":true,"unit":"%","series":[{"key":"B2","label":"纯动作预训练 + 视觉 SFT","color":"#9EA4B8","bold":false},{"key":"B1","label":"纯动作","color":"#8E75CE","bold":false},{"key":"E","label":"视觉预训练","color":"#7FA0F0","bold":false},{"key":"C","label":"视觉预训练 + 无动作视频","color":"#2E5CE0","bold":true}],"groups":["面包放进\n烤面包机","叠碗","扫垃圾","叠衣服","总体"],"metrics":[{"ymax":100,"yticks":[0,25,50,75,100],"tickUnit":"%","label":"完整成功率","values":{"B2":[20,24,12,4,15],"B1":[32,48,24,0,26],"E":[36,48,16,0,25],"C":[64,60,16,0,35]}},{"ymax":100,"yticks":[0,25,50,75,100],"tickUnit":"%","label":"步骤完成度","values":{"B2":[42,30,44,31.3,36.8],"B1":[58,56,53.6,29.3,49.2],"E":[72,50,70.8,28,55.2],"C":[85,77,65.2,25.3,63.1]}}],"note":"每个模型每项任务 25 次试验（5 种摆放位置 × 各 5 次）"}</script></figure>
 <div class="caption">引入无动作视频混训后的视觉 OOD 评测结果，可切换查看完整成功率与步骤完成度。</div>
-<p class="finding">真正的增益来自解锁额外的无动作视频：总体成功率升至 35%，其中“面包放进烤面包机”从 36% 大幅提升至 64%。</p>
-<p>在刚体任务（面包放进烤面包机、叠碗）中，混训在全部摆放位置与试验里彻底消除了零进度的起步失败。但在柔性物体与精细末端控制上仍有局限：叠衣服任务中，所有方案均未能稳定完成最终放置。</p>
+<p>在仅使用已有动作标注数据的情况下，加入未来视觉预测对整体成功率的影响较小（25% 与 26%）。如果直到后训练阶段才引入这一目标，模型的表现甚至有所下降。</p>
+<p>而当我们进一步引入没有动作标注的人类视频后，整体成功率提高至 35%。其中，将面包放入烤面包机的成功率从 36% 提高至 64%。</p>
 <div class="vs-grid" style="--cols:4"><figure class="video-slot" data-src="media/ood/bread-visual-cotrain.mp4?v=153" data-poster="media/ood/bread-visual-cotrain.jpg?v=153"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>面包放进烤面包机 · 混入无动作视频</b><small>视觉预训练 + 无动作视频（64%）：面包顺利插入槽口。</small></div></figure><figure class="video-slot" data-src="media/ood/bread-action-only.mp4?v=153" data-poster="media/ood/bread-action-only.jpg?v=153"><div class="vs-frame"><span class="vs-icon">▶</span><b>面包放进烤面包机 · 纯动作</b><small>纯动作预训练（32%），同样的光照：面包始终没进槽口。</small></div></figure><figure class="video-slot" data-src="media/ood/bowls-visual-cotrain.mp4?v=153" data-poster="media/ood/bowls-visual-cotrain.jpg?v=153"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>叠碗 · 混入无动作视频</b><small>同一方案（60%）：白碗稳稳叠在蓝碗上。</small></div></figure><figure class="video-slot" data-src="media/ood/bowls-action-only.mp4?v=153" data-poster="media/ood/bowls-action-only.jpg?v=153"><div class="vs-frame"><span class="vs-icon">▶</span><b>叠碗 · 纯动作</b><small>纯动作（48%）：两只碗被碰倒，始终没有叠上。</small></div></figure></div>
+<p>从任务执行过程来看，额外的视频数据也帮助机器人更稳定地开始操作。在面包放入烤面包机和叠碗两项任务中，混合训练后的模型在所有测试位置上都至少完成了第一个操作步骤。</p>
+<p>当然，这种改善仍有边界。在叠衣服任务中，即使引入了额外的视频数据，模型依然难以稳定完成最后的放置动作。</p>
+<p>这组实验让我们看到了未来视觉预测在大规模预训练中的另一层价值。即使一段人类视频无法提供可靠的动作标签，它所记录的物体运动和场景变化，依然可以成为机器人学习的素材。</p>
 </section>
 <section id="vqa-ablation">
-<h3 id="vqa-ablation-title">Q3　具身问答能带来什么？</h3>
-<p>“拿起积木”和“拿起较大的那块积木”可能需要相似的抓取动作，后一句却要求机器人先在几个候选目标之间做比较。具身问答能否帮助模型做出这个选择？</p>
-<p>相同模型架构、三种预训练起点，在 GenieSim 3.0 上仅用动作监督微调，示范比例从 5000 条中的 10% 逐步增至 90%。</p>
+<h3 id="vqa-ablation-title">Q3　学习回答问题，能帮助机器人理解操作指令吗？</h3>
+<p>「拿起一块积木」和「拿起较大的那块积木」，对于机器人而言，有什么区别？</p>
+<p>两条指令可能对应非常相似的抓取动作。但在执行第二条指令之前，机器人需要先识别桌面上的候选物体，比较它们的大小，再确定应该抓取哪一块。</p>
+<p>现实中的许多操作任务都包含类似的判断。人类在执行这些任务时往往很少意识到这一点，而对于机器人而言，如何从有限的操作示范中学会这些判断，仍然是一个值得研究的问题。</p>
+<p>这也是我们在 EgoCraft 预训练中引入具身视觉问答（VQA）的原因。通过让模型回答与物体属性、空间关系和操作目标有关的问题，我们希望它能够更好地理解指令与当前场景之间的联系。</p>
+<p>为了验证这一点，我们在 GenieSim 3.0 上比较了三种不同的模型初始化方式。</p>
+<ul>
+<li>直接从视觉语言模型开始微调。</li>
+<li>经过纯动作预训练后微调。</li>
+<li>经过动作与具身问答联合预训练后微调。</li>
+</ul>
+<p>后两者使用相同的 10,000 小时预训练数据。所有模型在下游微调时均仅使用动作监督，并逐步增加可用的示范数量。</p>
 <figure class="pc-box pc-vqat pc-reveal" id="vqa-table"><div class="gst-top"><span>微调示范用量（共 5000 条）</span><div class="pc-seg"><button type="button" aria-pressed="true">10%</button><button type="button" aria-pressed="false">30%</button><button type="button" aria-pressed="false">50%</button><button type="button" aria-pressed="false">70%</button><button type="button" aria-pressed="false">90%</button></div></div><div class="tm-scroll"><table class="gst"><thead><tr><th scope="col"></th><th scope="col" class="gst-a">A · 从 VLM 起步</th><th scope="col" class="gst-b">B · 纯动作</th><th scope="col" class="gst-cc">C · 动作 + VQA</th><th scope="col">C − B</th></tr></thead><tbody><tr class="gst-grp"><th colspan="5" scope="rowgroup"><b>指令理解测试集</b><span>属性、逻辑与常识类指令</span></th></tr><tr data-v='[[10.0, 47.0, 73.0], [36.0, 73.0, 79.0], [57.0, 92.0, 89.0], [79.0, 82.0, 85.0], [76.0, 88.0, 92.0]]'><th scope="row">台球颜色</th><td><span class="gst-c" style="--w:10.0%">10.0</span></td><td><span class="gst-c" style="--w:47.0%">47.0</span></td><td><span class="gst-c best" style="--w:73.0%">73.0</span></td><td><span class="gst-d up">+26.0</span></td></tr><tr data-v='[[21.0, 64.0, 79.0], [43.0, 74.0, 78.0], [49.0, 67.0, 86.0], [74.0, 76.0, 88.0], [77.0, 86.0, 89.0]]'><th scope="row">积木颜色</th><td><span class="gst-c" style="--w:21.0%">21.0</span></td><td><span class="gst-c" style="--w:64.0%">64.0</span></td><td><span class="gst-c best" style="--w:79.0%">79.0</span></td><td><span class="gst-d up">+15.0</span></td></tr><tr data-v='[[14.0, 29.9, 43.0], [33.6, 70.1, 68.2], [26.2, 56.1, 62.6], [52.3, 78.5, 63.6], [60.7, 66.4, 72.0]]'><th scope="row">数字形积木</th><td><span class="gst-c" style="--w:14.0%">14.0</span></td><td><span class="gst-c" style="--w:29.9%">29.9</span></td><td><span class="gst-c best" style="--w:43.0%">43.0</span></td><td><span class="gst-d up">+13.1</span></td></tr><tr data-v='[[11.0, 16.0, 30.0], [19.0, 33.0, 41.0], [20.0, 29.0, 32.0], [30.0, 39.0, 46.0], [38.0, 41.0, 38.0]]'><th scope="row">积木形状</th><td><span class="gst-c" style="--w:11.0%">11.0</span></td><td><span class="gst-c" style="--w:16.0%">16.0</span></td><td><span class="gst-c best" style="--w:30.0%">30.0</span></td><td><span class="gst-d up">+14.0</span></td></tr><tr data-v='[[12.0, 46.0, 70.0], [48.0, 76.0, 74.0], [44.0, 72.0, 78.0], [78.0, 80.0, 88.0], [82.0, 82.0, 84.0]]'><th scope="row">积木大小</th><td><span class="gst-c" style="--w:12.0%">12.0</span></td><td><span class="gst-c" style="--w:46.0%">46.0</span></td><td><span class="gst-c best" style="--w:70.0%">70.0</span></td><td><span class="gst-d up">+24.0</span></td></tr><tr data-v='[[4.0, 24.0, 33.0], [22.0, 52.0, 46.0], [37.0, 50.0, 46.0], [41.0, 41.0, 44.0], [49.0, 49.0, 46.0]]'><th scope="row">常识推理</th><td><span class="gst-c" style="--w:4.0%">4.0</span></td><td><span class="gst-c" style="--w:24.0%">24.0</span></td><td><span class="gst-c best" style="--w:33.0%">33.0</span></td><td><span class="gst-d up">+9.0</span></td></tr><tr data-v='[[16.0, 44.0, 59.0], [44.0, 69.0, 69.0], [48.0, 69.0, 68.0], [68.0, 76.0, 70.0], [70.0, 72.0, 67.0]]'><th scope="row">逻辑“或”</th><td><span class="gst-c" style="--w:16.0%">16.0</span></td><td><span class="gst-c" style="--w:44.0%">44.0</span></td><td><span class="gst-c best" style="--w:59.0%">59.0</span></td><td><span class="gst-d up">+15.0</span></td></tr><tr data-v='[[18.0, 35.0, 46.0], [41.0, 63.0, 55.0], [49.0, 56.0, 58.0], [62.0, 57.0, 62.0], [58.0, 59.0, 54.0]]'><th scope="row">物体类别</th><td><span class="gst-c" style="--w:18.0%">18.0</span></td><td><span class="gst-c" style="--w:35.0%">35.0</span></td><td><span class="gst-c best" style="--w:46.0%">46.0</span></td><td><span class="gst-d up">+11.0</span></td></tr><tr data-v='[[15.0, 55.0, 63.0], [35.0, 79.0, 83.0], [57.0, 72.0, 66.0], [69.0, 76.0, 75.0], [68.0, 70.0, 78.0]]'><th scope="row">指定物体</th><td><span class="gst-c" style="--w:15.0%">15.0</span></td><td><span class="gst-c" style="--w:55.0%">55.0</span></td><td><span class="gst-c best" style="--w:63.0%">63.0</span></td><td><span class="gst-d up">+8.0</span></td></tr><tr data-v='[[0.0, 0.0, 0.0], [4.0, 0.0, 2.0], [2.0, 0.0, 0.0], [4.0, 2.0, 0.0], [10.0, 0.0, 0.0]]'><th scope="row">扶正物体</th><td><span class="gst-c" style="--w:0.0%">0.0</span></td><td><span class="gst-c" style="--w:0.0%">0.0</span></td><td><span class="gst-c" style="--w:0.0%">0.0</span></td><td><span class="gst-d eq">0.0</span></td></tr><tr class="gst-tot" data-v='[[12.8, 37.5, 51.2], [33.3, 61.3, 62.0], [40.6, 58.5, 60.7], [57.3, 63.1, 64.2], [60.3, 63.6, 64.3]]'><th scope="row">总体</th><td><span class="gst-c" style="--w:12.8%">12.8</span></td><td><span class="gst-c" style="--w:37.5%">37.5</span></td><td><span class="gst-c best" style="--w:51.2%">51.2</span></td><td><span class="gst-d up">+13.7</span></td></tr><tr class="gst-grp"><th colspan="5" scope="rowgroup"><b>鲁棒性测试集</b><span>场景与措辞扰动</span></th></tr><tr data-v='[[12.8, 33.2, 46.9], [36.4, 61.1, 54.8], [37.5, 55.4, 55.1], [52.3, 58.2, 58.0], [56.8, 61.1, 60.5]]'><th scope="row">背景</th><td><span class="gst-c" style="--w:12.8%">12.8</span></td><td><span class="gst-c" style="--w:33.2%">33.2</span></td><td><span class="gst-c best" style="--w:46.9%">46.9</span></td><td><span class="gst-d up">+13.7</span></td></tr><tr data-v='[[2.0, 12.5, 25.6], [7.1, 31.5, 32.7], [7.7, 25.9, 31.0], [25.3, 26.7, 31.8], [24.1, 26.1, 31.2]]'><th scope="row">相机位姿</th><td><span class="gst-c" style="--w:2.0%">2.0</span></td><td><span class="gst-c" style="--w:12.5%">12.5</span></td><td><span class="gst-c best" style="--w:25.6%">25.6</span></td><td><span class="gst-d up">+13.1</span></td></tr><tr data-v='[[3.1, 18.2, 23.9], [13.9, 28.1, 34.7], [9.9, 29.5, 27.6], [16.5, 33.8, 31.5], [21.3, 28.4, 33.2]]'><th scope="row">画质</th><td><span class="gst-c" style="--w:3.1%">3.1</span></td><td><span class="gst-c" style="--w:18.2%">18.2</span></td><td><span class="gst-c best" style="--w:23.9%">23.9</span></td><td><span class="gst-d up">+5.7</span></td></tr><tr data-v='[[8.5, 31.5, 48.3], [27.6, 64.8, 63.9], [36.6, 59.7, 62.2], [51.1, 58.5, 68.2], [54.0, 63.1, 69.0]]'><th scope="row">指令改写</th><td><span class="gst-c" style="--w:8.5%">8.5</span></td><td><span class="gst-c" style="--w:31.5%">31.5</span></td><td><span class="gst-c best" style="--w:48.3%">48.3</span></td><td><span class="gst-d up">+16.8</span></td></tr><tr data-v='[[4.0, 13.9, 22.7], [10.5, 30.4, 27.6], [13.1, 31.0, 28.1], [25.3, 31.5, 32.4], [27.8, 33.8, 31.2]]'><th scope="row">机器人初始位姿</th><td><span class="gst-c" style="--w:4.0%">4.0</span></td><td><span class="gst-c" style="--w:13.9%">13.9</span></td><td><span class="gst-c best" style="--w:22.7%">22.7</span></td><td><span class="gst-d up">+8.8</span></td></tr><tr class="gst-tot" data-v='[[6.1, 21.9, 33.5], [19.1, 43.2, 42.7], [21.0, 40.3, 40.8], [34.1, 41.8, 44.4], [36.8, 42.5, 45.1]]'><th scope="row">总体</th><td><span class="gst-c" style="--w:6.1%">6.1</span></td><td><span class="gst-c" style="--w:21.9%">21.9</span></td><td><span class="gst-c best" style="--w:33.5%">33.5</span></td><td><span class="gst-d up">+11.6</span></td></tr></tbody></table></div><figcaption>在 GenieSim 3.0 上仅用动作监督微调 3 轮（epoch）后的端到端成功率（%）。A：从 VLM 直接微调（无具身预训练）；B：纯动作预训练；C：动作 + 具身 VQA 预训练。B、C 均基于同一份 10,000 小时数据预训练。色条长度对应成功率，加粗表示每行最优。</figcaption></figure>
-<p class="finding">在 GenieSim 3.0 上，只用 500 条下游示范微调时，加入问答预训练后，指令理解测试的成功率从 37.5% 提高到 51.2%，鲁棒性测试从 21.9% 提高到 33.5%。其中，按台球颜色选目标提高了 26 个百分点，按积木大小选择提高了 24 个百分点。指令改写也从 31.5% 提高到 48.3%。</p>
-<p>随着下游示范增多，差距缩小到约 2–3 个百分点。在这组实验里，问答预训练对示范较少的情况帮助更大。</p>
+<p>当下游仅提供 500 条示范时，具身问答预训练带来的改善最为明显。</p>
+<p>指令理解测试的成功率从 37.5% 提高至 51.2%，鲁棒性测试的成功率从 21.9% 提高至 33.5%。</p>
+<p>回到开头的例子，在需要根据积木大小选择目标的任务中，成功率提高了 24%。在根据台球颜色选择目标的任务中，这一提升达到 26%。即使对原始指令进行改写，模型的成功率也从 31.5% 提高至 48.3%。</p>
+<p>随着下游示范逐渐增多，两种预训练方式之间的差距缩小至约 2–3%。这一趋势表明，当机器人能够获得的下游示范较少时，预训练阶段积累的语义知识更容易体现出价值。</p>
 </section>
 <section id="grading-ablation">
-<h3 id="grading-ablation-title">Q4　动作分级能提升后训练的定位和操作吗？</h3>
-<p>使用完全相同的人类视频语料与训练配方：开启质量分级时，仅高质量片段监督动作，其余片段只用于视觉预测；不分级时，全部片段同时监督动作与视觉。</p>
+<h3 id="grading-ablation-title">Q4　每一段人类视频都适合用来学习动作吗？</h3>
+<p>既然没有动作标注的视频也能用于训练，那么对于那些已经恢复出动作轨迹、但轨迹质量并不理想的视频，我们应该如何处理？</p>
+<p>在人类动作重定向到机器人本体的过程中，一些轨迹能够较好地保留原始操作意图，另一些则可能受到姿态估计误差、机器人关节限制以及运动学差异的影响。</p>
+<p>如果将这些轨迹一视同仁地用于动作监督，更多的训练样本能否弥补标注质量上的不足？</p>
+<p>我们在完全相同的人类视频数据上比较了两种训练方式。一种使用所有片段进行动作与未来视觉预测训练。另一种则根据重定向后的轨迹质量进行分级，仅使用高质量片段提供动作监督，其余片段仍然参与未来视觉预测。</p>
+<p>两组模型看到的视频完全相同，区别仅在于哪些视频参与动作学习。</p>
 <figure class="pc-chart"><script type="application/json">{"type":"bars","groupLines":2,"shadeLast":true,"unit":"%","barWidth":30,"capKey":"caps","capLabel":"部分完成得分","series":[{"key":"G","label":"使用质量分级","color":"#4572E7","light":"#AFC8FA","text":"#305AD0","bold":true},{"key":"N","label":"不分级（全部片段监督动作）","color":"#B3BACB","light":"#DFE3EE","text":"#61687E"}],"groups":["积木\n放进盆","叠碗","面包放进\n烤面包机","挂杯子","总体"],"metrics":[{"ymax":100,"yticks":[0,25,50,75,100],"tickUnit":"%","label":"","values":{"G":[60,60,64,16,50],"N":[36,36,12,4,22]},"caps":{"G":[60,60,72,16,52],"N":[36,36,32,4,27]}}],"note":"实色：完整成功率 · 浅色顶部：部分完成得分 · 每项任务 25 次试验"}</script></figure>
 <div class="caption">在 G02（配 SP-90D 夹爪）上的动作质量分级消融实验，两组使用完全相同的视频数据与训练配方。悬停柱状图可查看两项指标。</div>
-<p class="finding">质量分级使整体完整成功率翻倍有余（22% → 50%），每项任务均有提升。</p>
-<p>“面包放进烤面包机”一项差距最为悬殊（12% → 64%）：不分级时策略频频卡在半途、难以利落收尾，说明带噪声的动作标签会显著拉低末端精度。</p>
+<p>经过质量分级后，四项任务的平均成功率从 22% 提高至 50%，所有任务均获得了不同程度的改善。其中，将面包放入烤面包机的成功率从 12% 提高至 64%，是差距最大的一项任务。</p>
 <div class="vs-grid" style="--cols:4"><figure class="video-slot" data-src="media/grading/bread-graded.mp4?v=153" data-poster="media/grading/bread-graded.jpg?v=153"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>面包放进烤面包机 · 使用分级</b><small>对准槽口一次插到底（64%）。</small></div></figure><figure class="video-slot" data-src="media/grading/bread-ungraded.mp4?v=153" data-poster="media/grading/bread-ungraded.jpg?v=153"><div class="vs-frame"><span class="vs-icon">▶</span><b>面包放进烤面包机 · 不分级</b><small>同一摆放：面包送到槽口却卡在上方（12%）。</small></div></figure><figure class="video-slot" data-src="media/grading/bowls-graded.mp4?v=153" data-poster="media/grading/bowls-graded.jpg?v=153"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>叠碗 · 使用分级</b><small>一只碗被拿起，叠进另一只碗里（60%）。</small></div></figure><figure class="video-slot" data-src="media/grading/bowls-ungraded.mp4?v=153" data-poster="media/grading/bowls-ungraded.jpg?v=153"><div class="vs-frame"><span class="vs-icon">▶</span><b>叠碗 · 不分级</b><small>三只碗始终分开，没有一只叠上去（36%）。</small></div></figure></div>
+<p>从视频中可以看到，即使没有进行质量分级，机器人也能够将面包送到烤面包机附近。但在最后几厘米的运动中，面包往往停留在槽口上方，未能顺利插入。经过质量分级后，机器人能够更准确地完成对齐和插入。</p>
+<p>这类任务对末端运动的精度有更高的要求，也使动作标注质量带来的差异更加直观。</p>
+<p>有意思的是，质量分级实际上减少了参与动作监督的样本数量，却带来了更好的下游表现。对于大规模人类视频，我们可以尽可能保留其视觉信息，同时对用于学习动作的轨迹进行更严格的筛选。</p>
 </section>
 <section id="joint-pretrain-ablation">
-<h3 id="joint-pretrain-ablation-title">Q5　人机数据应该如何混合？</h3>
-<p>对比四种预训练策略：仅人类第一视角、仅真机、分阶段（先第一视角后真机）以及联合预训练（第一视角与真机等比例混合）。</p>
+<h3 id="joint-pretrain-ablation-title">Q5　人类数据和真机数据，应该一起学还是分开学？</h3>
+<p>前面的实验主要讨论了如何从人类视频中提取有效的监督信号。接下来，我们进一步考虑，当人类数据与真机数据同时可用时，应该如何组织预训练？</p>
+<p>人类第一视角数据覆盖了丰富的场景、物体和操作方式，而真机数据直接记录了机器人在自身运动学约束下执行动作的过程。两种数据各有特点。</p>
+<p>一种自然的训练方式是先利用大规模人类数据学习通用的操作经验，再通过真机数据逐步适应机器人的本体。另一种选择则是从预训练一开始，就让模型同时接触这两类数据。</p>
+<p>我们比较了四种预训练策略，分别为仅使用人类第一视角数据、仅使用真机数据、先人类后真机的分阶段预训练，以及将两种数据按照 1:1 的比例进行联合预训练。</p>
 <figure class="pc-chart"><script type="application/json">{"type":"bars","groupLines":2,"shadeLast":true,"unit":"%","barWidth":22,"capKey":"caps","capLabel":"步骤完成度","series":[{"key":"J","label":"联合预训练（本文）","color":"#4572E7","light":"#AFC8FA","text":"#305AD0","bold":true},{"key":"E","label":"仅第一视角","color":"#B6A3E6","light":"#E5DDF8","text":"#6F59AE"},{"key":"R","label":"仅真机","color":"#74B2D4","light":"#D3E9F5","text":"#3C7D9F"},{"key":"S","label":"分阶段","color":"#B3BACB","light":"#DFE3EE","text":"#61687E"}],"groups":["面包放进\n烤面包机","叠碗","扫垃圾","叠衣服","总体"],"metrics":[{"ymax":100,"yticks":[0,25,50,75,100],"tickUnit":"%","label":"","values":{"J":[40,100,32,24,49],"E":[32,100,4,0,34],"R":[16,92,24,8,35],"S":[12,80,12,12,29]},"caps":{"J":[78,100,74.8,64,79.2],"E":[70,100,38.8,37.3,61.5],"R":[46,96,52,53.3,61.8],"S":[18,80,48.8,49.3,49]}}],"note":"实色：完整成功率 · 浅色顶部：步骤完成度 · 每项任务 25 次试验"}</script></figure>
 <div class="caption">G02（配 SP-90D 夹爪）上不同人机预训练策略对比。悬停柱状图可查看两项指标。</div>
-<p class="finding">联合预训练在所有任务上全面领先：完整成功率达 49%，步骤完成度 79.2%，且全程零起步失败。</p>
-<p>仅第一视角预训练擅长“面包放进烤面包机”和“叠碗”，但在流程更长的“扫垃圾”和“叠衣服”上力不从心；仅真机预训练的表现恰好相反。联合训练集两者之所长，而分阶段训练却跌至 29%，反而不如任一单一数据源。</p>
+<p>首先，我们观察到两种数据源在不同任务上表现出了有趣的互补性。仅使用人类第一视角数据进行预训练的模型，在放置面包和叠碗任务上表现更好。而在操作流程更长的扫垃圾和叠衣服任务中，仅使用真机数据预训练的模型更具优势。</p>
+<p>那么，先后学习这两种数据，能否自然地结合两者的优势？实验结果并没有支持这一预期。分阶段预训练的平均成功率仅为 29%，低于分别使用任一数据源进行预训练的结果。</p>
+<p>相比之下，从一开始就混合两种数据进行联合预训练，在四项任务上均取得了最好的表现，平均成功率达到 49%，平均步骤完成度达到 79.2%。在全部 100 次测试中，机器人均至少完成了第一个操作步骤。</p>
 <div class="vs-grid" style="--cols:2"><figure class="video-slot" data-src="media/joint/bread-joint.mp4?v=153" data-poster="media/joint/bread-joint.jpg?v=153"><div class="vs-frame ours"><span class="vs-icon">▶</span><b>面包放进烤面包机 · 联合预训练</b><small>第一视角 + 真机联合预训练（40%）：顺利抓起面包并插入槽口。</small></div></figure><figure class="video-slot" data-src="media/joint/bread-staged.mp4?v=153" data-poster="media/joint/bread-staged.jpg?v=153"><div class="vs-frame"><span class="vs-icon">▶</span><b>面包放进烤面包机 · 分阶段预训练</b><small>同一摆放：分阶段模型始终抓不起面包，呈典型起步失败（12%）。</small></div></figure></div>
+<p>这组结果表明，人类数据与真机数据之间的互补性，也与模型接触它们的方式有关。在我们的实验中，让模型在整个预训练过程中持续接触两种来源的操作经验，是更有效的选择。</p>
 </section>
 <section id="post-training-ego">
 <h3 id="post-training-ego-title">Q6　人类数据在后训练中的作用</h3>
@@ -1022,11 +1065,11 @@ farthest: "white plastic spool" (top right, smallest)</code></div></div><div cla
     </li>
     <li><a href="#ablations-title">什么决定了人类经验的迁移效果？</a>
       <ul>
-        <li><a href="#mano-ablation-title">Q1　引入手部表征可以提升灵巧操作的能力吗？</a></li>
-        <li><a href="#vision-only-ablation-title">Q2　视觉预测能有效利用无动作视频数据吗？</a></li>
-        <li><a href="#vqa-ablation-title">Q3　具身问答能带来什么？</a></li>
-        <li><a href="#grading-ablation-title">Q4　动作分级能提升后训练的定位和操作吗？</a></li>
-        <li><a href="#joint-pretrain-ablation-title">Q5　人机数据应该如何混合？</a></li>
+        <li><a href="#mano-ablation-title">Q1　机器人需要学习人类的手指动作吗？</a></li>
+        <li><a href="#vision-only-ablation-title">Q2　没有动作标注的视频，机器人还能从中学到什么？</a></li>
+        <li><a href="#vqa-ablation-title">Q3　学习回答问题，能帮助机器人理解操作指令吗？</a></li>
+        <li><a href="#grading-ablation-title">Q4　每一段人类视频都适合用来学习动作吗？</a></li>
+        <li><a href="#joint-pretrain-ablation-title">Q5　人类数据和真机数据，应该一起学还是分开学？</a></li>
         <li><a href="#post-training-ego-title">Q6　人类数据在后训练中的作用</a></li>
       </ul>
     </li>
