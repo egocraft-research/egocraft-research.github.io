@@ -853,13 +853,14 @@
   /* ---------- long-horizon player: one clip, same step switch as the other figures ---------- */
   for (const root of document.querySelectorAll('.lh-panel')) {
     const v = root.querySelector('video'), bar = root.querySelector('.lh-bar');
-    const head = root.querySelector('.lh-head'), now = root.querySelector('.lh-now');
+    const track = bar.querySelector('.lh-track'), thumb = bar.querySelector('.lh-thumb');
+    const now = root.querySelector('.lh-now');
     const segs = [...bar.querySelectorAll('.lh-s')], chips = [...root.querySelectorAll('.lh-chip')];
     const dur = +bar.dataset.dur;
-    let drag = false, resume = false, cur = -2;
+    let drag = false, resume = false, cur = -2, want = 0, raf = 0;
     const at = time => segs.findIndex(s => time >= +s.dataset.t0 && time < +s.dataset.t1);
     const show = time => {
-      head.style.left = `${Math.min(100, time / dur * 100)}%`;
+      thumb.style.left = `${Math.min(100, Math.max(0, time / dur * 100))}%`;
       const i = at(time);
       if (i === cur) return;
       cur = i;
@@ -868,29 +869,39 @@
       const tpl = i >= 0 && segs[i].querySelector('template');
       now.innerHTML = tpl ? tpl.innerHTML : now.dataset.idle;
     };
-    const seek = e => {
-      const r = bar.getBoundingClientRect();
-      const time = Math.max(0, Math.min(.999, (e.clientX - r.left) / r.width)) * dur;
-      v.currentTime = time;
-      show(time);
+    const fromX = x => {
+      const r = track.getBoundingClientRect();
+      return Math.max(0, Math.min(.999, (x - r.left) / r.width)) * dur;
     };
-    v.addEventListener('timeupdate', () => {
-      if (drag) return;
+    const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+    const loop = () => {
+      raf = 0;
+      if (drag) { v.currentTime = want; show(want); raf = requestAnimationFrame(loop); return; }
+      if (v.paused) return;
       if (v.currentTime >= dur) v.currentTime = 0;
       show(v.currentTime);
-    });
+      raf = requestAnimationFrame(loop);
+    };
+    v.addEventListener('play', kick);
     bar.addEventListener('pointerdown', e => {
       drag = true; resume = !v.paused; v.pause();
-      bar.setPointerCapture(e.pointerId); seek(e);
+      bar.setPointerCapture(e.pointerId);
+      want = fromX(e.clientX); kick();
     });
-    bar.addEventListener('pointermove', e => { if (drag) seek(e); });
-    const end = () => { if (!drag) return; drag = false; if (resume) v.play().catch(() => {}); };
+    bar.addEventListener('pointermove', e => { if (drag) want = fromX(e.clientX); });
+    const end = () => {
+      if (!drag) return;
+      drag = false;
+      v.currentTime = want; show(want);
+      if (resume) v.play().catch(() => {});
+    };
     bar.addEventListener('pointerup', end);
     bar.addEventListener('pointercancel', end);
     chips.forEach(c => c.addEventListener('click', () => {
       const s = segs.find(s => s.dataset.n === c.dataset.n);
       if (!s) return;
-      v.currentTime = +s.dataset.t0 + .05; show(v.currentTime);
+      want = +s.dataset.t0 + .05;
+      v.currentTime = want; show(want);
     }));
     root.querySelector('.lh-play').addEventListener('click', () => {
       if (v.paused) { delete root.dataset.held; v.play().catch(() => {}); }
