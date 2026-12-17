@@ -497,7 +497,7 @@ header.scrolled {box-shadow:0 6px 20px rgba(18,21,42,.05)}
 @media (max-width: 600px) { .trial-pair { grid-template-columns: 1fr; gap: 0; } }
 </style>
 <link rel="stylesheet" href="sample-results.css?v=2">
-<link rel="stylesheet" href="paper-charts.css?v=155">
+<link rel="stylesheet" href="paper-charts.css?v=158">
 <link rel="stylesheet" href="site-ux.css?v=3">
 <link rel="stylesheet" href="hero-ego.css?v=7">
 </head>
@@ -569,7 +569,7 @@ header.scrolled {box-shadow:0 6px 20px rgba(18,21,42,.05)}
 <li><strong>扩大预训练数据规模能提升机器人的操作能力。</strong>当预训练数据从 3 万小时增至 10 万小时，EgoCraft 在零样本设置下能完成更多种任务，表现也更稳定。经过任务后训练，EgoCraft 在少样本适配、灵巧操作和长程任务上均优于 π0.5。</li>
 <li><strong>探究哪些因素影响人类经验向机器人的迁移。</strong>我们通过六组对照实验，考察手部表征应保留多少细节、如何利用缺少动作标签的视频，以及何时混合使用人类与机器人数据。</li>
 </ul>
-<a class="paper-img pc-reveal" href="figures/paper-teaser.webp?v=153" target="_blank" rel="noopener"><img src="figures/paper-teaser.webp?v=153" alt="EgoCraft 总览：预训练数据、混合监督、数据扩展与性能表现" width="2600" height="953" loading="lazy"></a>
+<a class="paper-img pc-reveal" href="figures/paper-teaser.webp?v=158" target="_blank" rel="noopener"><img src="figures/paper-teaser.webp?v=158" alt="EgoCraft 总览：预训练数据、混合监督、数据扩展与性能表现" width="2849" height="1023" loading="lazy"></a>
 <div class="caption"><b>EgoCraft 将异构的人机操作经验转化为可迁移的机器人技能。</b>左：预训练融合四大来源的人类轨迹、机器人轨迹与具身问答数据。中：EgoCraft 使用了基于监督可靠性的样本路由，让每段数据只作用于它能可靠监督的目标。右：EgoCraft 在少样本适配、20 自由度灵巧操作与长程任务中，预训练均带来稳定优于 π0.5 的性能提升。</div>
 </section>
 <section id="data-engine"><span id="s2"></span><span id="method"></span>
@@ -578,7 +578,7 @@ header.scrolled {box-shadow:0 6px 20px rgba(18,21,42,.05)}
 <section id="data-sources-sec">
 <h3 id="data-sources">EgoCraft 预训练语料</h3>
 <p>EgoCraft 的预训练语料包括人类第一视角视频、真机示范、仿真数据和具身视觉问答（VQA）。借助这些数据，模型可以学习如何操作物体、场景如何变化，以及语言描述与物理世界之间的关系。</p>
-<a class="paper-img pc-reveal" href="figures/paper-data-overview.webp?v=153" target="_blank" rel="noopener"><img src="figures/paper-data-overview.webp?v=153" alt="EgoCraft 预训练数据总览" width="2665" height="1309" loading="lazy"></a>
+<a class="paper-img pc-reveal" href="figures/paper-data-overview.webp?v=158" target="_blank" rel="noopener"><img src="figures/paper-data-overview.webp?v=158" alt="EgoCraft 预训练数据总览" width="2661" height="1310" loading="lazy"></a>
 <div class="caption"><b>EgoCraft 预训练语料汇聚四大互补来源，涵盖 10 万+ 小时轨迹与 3300 万+ 条具身问答。</b>上：各数据源总体规模。下：不同相机视角下人类第一视角示范的技能分布、典型场景与任务，以及六套开源与仿真数据集的录制时长。</div>
 </section>
 
@@ -591,8 +591,8 @@ header.scrolled {box-shadow:0 6px 20px rgba(18,21,42,.05)}
 <div class="pc-seg"><button type="button" data-go="0">手停在哪里</button><button type="button" data-go="1">1 秒内如何运动</button></div>
 <div class="pc-legend cov-legend"><span class="pc-key" style="--c:#7E9BEA"><i class="sq"></i>人类第一视角（最密集 50%）</span><span class="pc-key" style="--c:#C6D3F6"><i class="sq"></i>人类第一视角（最密集 90%）</span><span class="pc-key dot" style="--c:#12152A"><i class="line"></i>G02 机器人（50%）</span><span class="pc-key dash" style="--c:#12152A"><i class="line"></i>G02 机器人（90%）</span></div>
 <div class="pc-stage">
-<img class="pos" data-view="0" src="figures/paper-coverage-position.webp" alt="人类第一视角与 G02 机器人的手腕绝对位置" width="1703" height="711" loading="lazy">
-<img class="mot" data-view="1" src="figures/paper-coverage-motion.webp" alt="人类第一视角与 G02 机器人的 1 秒手腕位移" width="1481" height="711" loading="lazy">
+<img class="pos" data-view="0" src="figures/paper-coverage-position.webp?v=158" alt="人类第一视角与 G02 机器人的手腕绝对位置" width="1669" height="774" loading="lazy">
+<img class="mot" data-view="1" src="figures/paper-coverage-motion.webp?v=158" alt="人类第一视角与 G02 机器人的 1 秒手腕位移" width="1615" height="774" loading="lazy">
 </div>
 <div class="pc-stage">
 <div class="pc-take" data-view="0">在各自的头部相机画面里，人的双腕通常比 G02 的末端更高，也更靠近身体中线。直接学习绝对位置，就要同时适应两种起始姿态。</div>

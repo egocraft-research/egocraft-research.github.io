@@ -497,7 +497,7 @@ header.scrolled {box-shadow:0 6px 20px rgba(18,21,42,.05)}
 @media (max-width: 600px) { .trial-pair { grid-template-columns: 1fr; gap: 0; } }
 </style>
 <link rel="stylesheet" href="sample-results.css?v=2">
-<link rel="stylesheet" href="paper-charts.css?v=155">
+<link rel="stylesheet" href="paper-charts.css?v=158">
 <link rel="stylesheet" href="site-ux.css?v=3">
 <link rel="stylesheet" href="hero-ego.css?v=7">
 </head>
@@ -569,7 +569,7 @@ header.scrolled {box-shadow:0 6px 20px rgba(18,21,42,.05)}
 <li><strong>Scaling pre-training improves robot manipulation.</strong> As pre-training grows from 30K to 100K hours, EgoCraft solves a wider range of tasks zero-shot and performs them more consistently. After task-specific post-training, EgoCraft also outperforms π0.5 in few-shot, dexterous, and long-horizon manipulation.</li>
 <li><strong>Understanding what makes human-to-robot transfer work.</strong> Six controlled studies examine how much detail to retain in hand representations, how to learn from videos without action labels, and when to combine human and robot data.</li>
 </ul>
-<a class="paper-img pc-reveal" href="figures/paper-teaser.webp?v=153" target="_blank" rel="noopener"><img src="figures/paper-teaser.webp?v=153" alt="EgoCraft overview: pre-training data, mixed supervision, data scaling and performance" width="2600" height="953" loading="lazy"></a>
+<a class="paper-img pc-reveal" href="figures/paper-teaser.webp?v=158" target="_blank" rel="noopener"><img src="figures/paper-teaser.webp?v=158" alt="EgoCraft overview: pre-training data, mixed supervision, data scaling and performance" width="2849" height="1023" loading="lazy"></a>
 <div class="caption"><b>EgoCraft turns heterogeneous human and robot experience into transferable robot skills.</b> Left: pre-training draws on human and robot trajectories and embodied VQA data across four sources. Center: EgoCraft uses supervision-aware sample routing so each clip supervises only the objectives it can support reliably. Right: EgoCraft pre-training yields consistent gains over π0.5 in few-shot adaptation, 20-DoF dexterous manipulation, and long-horizon execution.</div>
 </section>
 <section id="data-engine"><span id="s2"></span><span id="method"></span>
@@ -578,7 +578,7 @@ header.scrolled {box-shadow:0 6px 20px rgba(18,21,42,.05)}
 <section id="data-sources-sec">
 <h3 id="data-sources">The EgoCraft Pre-training Corpus</h3>
 <p>The EgoCraft pre-training corpus brings together egocentric human videos, real-world robot demonstrations, simulation data, and embodied VQA. Together, these sources support learning about manipulation, visual dynamics, and the relationship between language and the physical world.</p>
-<a class="paper-img pc-reveal" href="figures/paper-data-overview.webp?v=153" target="_blank" rel="noopener"><img src="figures/paper-data-overview.webp?v=153" alt="EgoCraft pre-training corpus overview" width="2665" height="1309" loading="lazy"></a>
+<a class="paper-img pc-reveal" href="figures/paper-data-overview.webp?v=158" target="_blank" rel="noopener"><img src="figures/paper-data-overview.webp?v=158" alt="EgoCraft pre-training corpus overview" width="2661" height="1310" loading="lazy"></a>
 <div class="caption"><b>The EgoCraft pre-training corpus combines 100K+ hours of trajectories and 33M+ VQA pairs across four complementary sources.</b> Top: aggregate scale per source. Bottom: skill distribution of human ego demonstrations by camera view, representative scenes and tasks, and recording hours of the six open-source and simulation datasets.</div>
 </section>
 
@@ -591,8 +591,8 @@ header.scrolled {box-shadow:0 6px 20px rgba(18,21,42,.05)}
 <div class="pc-seg"><button type="button" data-go="0">Where the hands are</button><button type="button" data-go="1">How the hands move in 1 s</button></div>
 <div class="pc-legend cov-legend"><span class="pc-key" style="--c:#7E9BEA"><i class="sq"></i>Human ego, densest 50%</span><span class="pc-key" style="--c:#C6D3F6"><i class="sq"></i>Human ego, densest 90%</span><span class="pc-key dot" style="--c:#12152A"><i class="line"></i>G02 robot, 50%</span><span class="pc-key dash" style="--c:#12152A"><i class="line"></i>G02 robot, 90%</span></div>
 <div class="pc-stage">
-<img class="pos" data-view="0" src="figures/paper-coverage-position.webp" alt="Absolute wrist positions of human ego and G02 robot data" width="1703" height="711" loading="lazy">
-<img class="mot" data-view="1" src="figures/paper-coverage-motion.webp" alt="One-second wrist displacement of human ego and G02 robot data" width="1481" height="711" loading="lazy">
+<img class="pos" data-view="0" src="figures/paper-coverage-position.webp?v=158" alt="Absolute wrist positions of human ego and G02 robot data" width="1669" height="774" loading="lazy">
+<img class="mot" data-view="1" src="figures/paper-coverage-motion.webp?v=158" alt="One-second wrist displacement of human ego and G02 robot data" width="1615" height="774" loading="lazy">
 </div>
 <div class="pc-stage">
 <div class="pc-take" data-view="0">In each head-camera view, human wrists sit higher than the G02 end effectors and closer to the body midline. Absolute positions would ask the model to adapt to two starting poses.</div>

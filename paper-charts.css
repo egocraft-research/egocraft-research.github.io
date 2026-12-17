@@ -114,7 +114,7 @@ a.pc-card:hover .go {transform:translateX(3px); color:#4572E7}
 .pc-cov .pc-take {margin-top:14px; padding:0 4px; background:none; border-radius:0}
 .pc-cov .legend-img {display:block; width:100%; max-width:640px; margin:0 auto 6px; height:auto}
 .pc-cov .pos {max-width:640px; margin:0 auto}
-.pc-cov .mot {max-width:560px; margin:0 auto}
+.pc-cov .mot {max-width:620px; margin:0 auto}
 .pc-take {margin-top:10px; padding:10px 14px; border-radius:12px; background:#f4f6fe; font-size:14.5px; line-height:1.55; color:#34406a}
 .pc-take b {color:#2f4fd0}
 
