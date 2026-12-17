@@ -8,7 +8,7 @@ fewshot-bowls.mp4 <- 06_posttraining/01_few_shot/测试叠毛巾_面包机_叠�
 dex-wuji2-sweep.mp4 <- 06_posttraining/02_dexterous/wuji2扫垃圾_2vTnHc/videos/untitled_r019_c07_2614f22ee1.mp4 (speed 2x; crop 600x250+32+148 of source 640x400)
 lh-tidy.mp4 <- ego_atomic/task_7186_dataset_202178 top_head episode 440 (SFT, Clear the table; speed 2x)
 lh-dryer.mp4 <- ego_atomic/task_289916_dataset_2508898 top_head episode 11 (SFT, Hairdryer Hotel Storage; speed 2x)
-lh-jam.mp4 <- ego_paper_release/97541_bread_jam/task_97541_dataset_2510361 top_head episode 9 (SFT, Bread Spread; speed 2x)
+lh-jam.mp4 <- ego_paper_release/97541_bread_jam/task_97541_dataset_2509330 top_head episode 6, first 104s (SFT, Bread Spread; speed 2x; stops after the lid is replaced, before a second slice is taken from the toaster)
 pose-pour-ego.mp4 <- 07_ablations/06_ego_mixed_posttraining/空间fanhua_jKBnye/videos/fam1_1to2_r003_c06_e4172302b3.mp4 (first 28 s, speed 2x; table 'fam1 1to2', p1 trial 3, pour score 1)
 fewshot-bread.mp4 <- 06_posttraining/01_few_shot/面包机_1HGnII/videos/面包机203962_Qwen_s5_100_r018_c05_b538a1f9b0.mp4 (speed 1x; table 'Qwen s5 100', p4 trial 2, insert = 1; table total 19/25 = 76%)
 lh-books.mp4 <- ego_paper_release/103572_book_shelf/task_103572_dataset_2508351 top_head episode 96 (SFT, Organizing Books; speed 2x)

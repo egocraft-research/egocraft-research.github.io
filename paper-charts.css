@@ -651,6 +651,15 @@ a.pc-card h4 {padding-right:20px}
 .ro-frames {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px}
 .ro-frames img {display:block; width:100%; height:auto; aspect-ratio:8/5; object-fit:cover; border-radius:4px; background:#eef0f6}
 @media (max-width:700px) {.pc-rollouts {grid-template-columns:1fr}}
+
+/* paired robot / human demonstrations (Fig. ego-mixed post-training) */
+.pc-pairs {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 22px; margin:1.2rem 0 .4rem; padding:clamp(12px,2vw,20px); border:1px solid #dce2ee; border-radius:18px; background:#fff}
+.pair-task {min-width:0}
+.pair-task > b {display:block; margin-bottom:8px; font-size:14px; font-weight:700; color:#12152A}
+.pair-row {display:grid; grid-template-columns:42px minmax(0,1fr); gap:8px; align-items:center; margin-top:6px}
+.pair-row > span {font-size:12px; font-weight:650; color:#4D566D}
+.pair-row .ro-frames {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px}
+@media (max-width:700px) {.pc-pairs {grid-template-columns:1fr}}
 @media (prefers-reduced-motion:no-preference) {
   .pc-rollouts:not(.pc-play) .ro-task {opacity:0; transform:translateY(8px)}
   .pc-rollouts.pc-play .ro-task {transition:opacity .5s, transform .5s}
